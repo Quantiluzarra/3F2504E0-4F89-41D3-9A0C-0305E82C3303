@@ -1,1512 +1,2158 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AES-256-GCM Encryption Vault</title>
-    <style>
-        :root {
-            --color-white: rgba(255, 255, 255, 1);
-            --color-black: rgba(0, 0, 0, 1);
-            --color-cream-50: rgba(252, 252, 249, 1);
-            --color-cream-100: rgba(255, 255, 253, 1);
-            --color-gray-200: rgba(245, 245, 245, 1);
-            --color-gray-300: rgba(167, 169, 169, 1);
-            --color-slate-500: rgba(98, 108, 113, 1);
-            --color-slate-900: rgba(19, 52, 59, 1);
-            --color-teal-300: rgba(50, 184, 198, 1);
-            --color-teal-500: rgba(33, 128, 141, 1);
-            --color-teal-600: rgba(29, 116, 128, 1);
-            --color-red-400: rgba(255, 84, 89, 1);
-            --color-red-500: rgba(192, 21, 47, 1);
-            --color-orange-500: rgba(168, 75, 47, 1);
-
-            --color-brown-600-rgb: 94, 82, 64;
-            --color-teal-500-rgb: 33, 128, 141;
-            --color-slate-900-rgb: 19, 52, 59;
-            --color-red-500-rgb: 192, 21, 47;
-
-            --color-bg-1: rgba(59, 130, 246, 0.08);
-            --color-bg-2: rgba(245, 158, 11, 0.08);
-            --color-bg-3: rgba(34, 197, 94, 0.08);
-
-            --color-background: var(--color-cream-50);
-            --color-surface: var(--color-cream-100);
-            --color-text: var(--color-slate-900);
-            --color-text-secondary: var(--color-slate-500);
-            --color-primary: var(--color-teal-500);
-            --color-primary-hover: var(--color-teal-600);
-            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
-            --color-error: var(--color-red-500);
-            --color-success: var(--color-teal-500);
-            --color-warning: var(--color-orange-500);
-            --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
-            --color-btn-primary-text: var(--color-cream-50);
-
-            --font-family-base: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            --font-size-base: 14px;
-            --font-size-lg: 16px;
-            --font-size-xl: 18px;
-            --font-size-2xl: 20px;
-            --font-size-3xl: 24px;
-            --font-weight-normal: 400;
-            --font-weight-medium: 500;
-            --font-weight-semibold: 550;
-            --line-height-normal: 1.5;
-
-            --space-4: 4px;
-            --space-6: 6px;
-            --space-8: 8px;
-            --space-12: 12px;
-            --space-16: 16px;
-            --space-20: 20px;
-            --space-24: 24px;
-            --space-32: 32px;
-
-            --radius-base: 8px;
-            --radius-lg: 12px;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
-            --duration-normal: 250ms;
-            --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --color-background: rgba(31, 33, 33, 1);
-                --color-surface: rgba(38, 40, 40, 1);
-                --color-text: rgba(245, 245, 245, 1);
-                --color-text-secondary: rgba(167, 169, 169, 0.7);
-                --color-primary: var(--color-teal-300);
-                --color-primary-hover: rgba(50, 184, 198, 1);
-                --color-border: rgba(119, 124, 124, 0.3);
-                --color-btn-primary-text: var(--color-slate-900);
-            }
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            font-size: var(--font-size-base);
-            font-family: var(--font-family-base);
-            line-height: var(--line-height-normal);
-            color: var(--color-text);
-            background-color: var(--color-background);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-        }
-
-        h1, h2, h3 {
-            margin: 0;
-            font-weight: var(--font-weight-semibold);
-            color: var(--color-text);
-        }
-
-        h1 {
-            font-size: var(--font-size-3xl);
-        }
-
-        h2 {
-            font-size: var(--font-size-2xl);
-        }
-
-        h3 {
-            font-size: var(--font-size-lg);
-        }
-
-        p {
-            margin: 0 0 var(--space-16) 0;
-            color: var(--color-text-secondary);
-        }
-
-        code {
-            font-family: var(--font-family-mono);
-            background-color: rgba(var(--color-brown-600-rgb), 0.12);
-            padding: var(--space-4) var(--space-8);
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: var(--space-16);
-        }
-
-        header {
-            background: linear-gradient(135deg, var(--color-primary) 0%, rgba(var(--color-teal-500-rgb), 0.7) 100%);
-            color: white;
-            padding: var(--space-32) var(--space-16);
-            margin-bottom: var(--space-32);
-            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-        }
-
-        header h1 {
-            color: white;
-            margin-bottom: var(--space-8);
-        }
-
-        header p {
-            color: rgba(255, 255, 255, 0.9);
-            margin: 0;
-        }
-
-        .tabs {
-            display: flex;
-            gap: var(--space-8);
-            margin-bottom: var(--space-24);
-            border-bottom: 2px solid var(--color-border);
-            overflow-x: auto;
-        }
-
-        .tab-btn {
-            padding: var(--space-12) var(--space-16);
-            background: none;
-            border: none;
-            color: var(--color-text-secondary);
-            cursor: pointer;
-            font-size: var(--font-size-base);
-            font-weight: var(--font-weight-medium);
-            border-bottom: 3px solid transparent;
-            transition: all var(--duration-normal) var(--ease-standard);
-            white-space: nowrap;
-        }
-
-        .tab-btn:hover {
-            color: var(--color-text);
-        }
-
-        .tab-btn.active {
-            color: var(--color-primary);
-            border-bottom-color: var(--color-primary);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-            animation: fadeIn 300ms ease-out;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .form-group {
-            margin-bottom: var(--space-20);
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: var(--space-8);
-            font-weight: var(--font-weight-medium);
-            font-size: var(--font-size-base);
-            color: var(--color-text);
-        }
-
-        .form-control {
-            display: block;
-            width: 100%;
-            padding: var(--space-12) var(--space-16);
-            font-size: var(--font-size-base);
-            color: var(--color-text);
-            background-color: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-base);
-            font-family: var(--font-family-base);
-            transition: border-color var(--duration-normal) var(--ease-standard);
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px var(--color-focus-ring);
-        }
-
-        textarea.form-control {
-            resize: vertical;
-            min-height: 120px;
-            font-family: var(--font-family-mono);
-            font-size: 13px;
-        }
-
-        .input-group {
-            display: flex;
-            gap: var(--space-8);
-            align-items: flex-end;
-        }
-
-        .input-group .form-control {
-            flex: 1;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: var(--space-12) var(--space-20);
-            border-radius: var(--radius-base);
-            font-size: var(--font-size-base);
-            font-weight: var(--font-weight-medium);
-            cursor: pointer;
-            transition: all var(--duration-normal) var(--ease-standard);
-            border: none;
-            text-decoration: none;
-            gap: var(--space-8);
-        }
-
-        .btn:focus-visible {
-            outline: none;
-            box-shadow: 0 0 0 3px var(--color-focus-ring);
-        }
-
-        .btn--primary {
-            background: var(--color-primary);
-            color: var(--color-btn-primary-text);
-        }
-
-        .btn--primary:hover {
-            background: var(--color-primary-hover);
-        }
-
-        .btn--primary:active {
-            transform: scale(0.98);
-        }
-
-        .btn--secondary {
-            background: rgba(var(--color-brown-600-rgb), 0.12);
-            color: var(--color-text);
-        }
-
-        .btn--secondary:hover {
-            background: rgba(var(--color-brown-600-rgb), 0.2);
-        }
-
-        .btn--sm {
-            padding: var(--space-6) var(--space-12);
-            font-size: var(--font-size-base);
-        }
-
-        .btn--block {
-            width: 100%;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .card {
-            background-color: var(--color-surface);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--color-border);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            transition: box-shadow var(--duration-normal) var(--ease-standard);
-        }
-
-        .card:hover {
-            box-shadow: var(--shadow-md);
-        }
-
-        .card__body {
-            padding: var(--space-24);
-        }
-
-        .card__header {
-            padding: var(--space-16) var(--space-24);
-            border-bottom: 1px solid var(--color-border);
-            background: rgba(var(--color-brown-600-rgb), 0.02);
-        }
-
-        .card__header h3 {
-            margin: 0;
-        }
-
-        .grid {
-            display: grid;
-            gap: var(--space-24);
-        }
-
-        @media (min-width: 768px) {
-            .grid--2col {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .alert {
-            padding: var(--space-16);
-            border-radius: var(--radius-base);
-            margin-bottom: var(--space-16);
-            display: none;
-        }
-
-        .alert.active {
-            display: block;
-            animation: slideDown 300ms ease-out;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .alert--success {
-            background: rgba(var(--color-teal-500-rgb), 0.15);
-            border: 1px solid rgba(var(--color-teal-500-rgb), 0.25);
-            color: var(--color-success);
-        }
-
-        .alert--error {
-            background: rgba(var(--color-red-500-rgb), 0.15);
-            border: 1px solid rgba(var(--color-red-500-rgb), 0.25);
-            color: var(--color-error);
-        }
-
-        .alert--warning {
-            background: rgba(168, 75, 47, 0.15);
-            border: 1px solid rgba(168, 75, 47, 0.25);
-            color: var(--color-warning);
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background: var(--color-border);
-            border-radius: 2px;
-            overflow: hidden;
-            margin: var(--space-8) 0;
-        }
-
-        .progress-bar__fill {
-            height: 100%;
-            background: var(--color-primary);
-            width: 0%;
-            transition: width 300ms ease-out;
-        }
-
-        .stat-group {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: var(--space-16);
-            margin: var(--space-24) 0;
-        }
-
-        .stat-item {
-            padding: var(--space-16);
-            background: var(--color-background);
-            border-radius: var(--radius-base);
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: var(--font-size-2xl);
-            font-weight: var(--font-weight-semibold);
-            color: var(--color-primary);
-        }
-
-        .stat-label {
-            font-size: var(--font-size-base);
-            color: var(--color-text-secondary);
-            margin-top: var(--space-4);
-        }
-
-        .copy-btn {
-            position: relative;
-        }
-
-        .copy-btn::after {
-            content: 'Copy';
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: var(--space-6) var(--space-12);
-            border-radius: 4px;
-            font-size: 12px;
-            white-space: nowrap;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 200ms;
-            margin-bottom: var(--space-8);
-        }
-
-        .copy-btn.copied::after {
-            content: 'Copied!';
-            opacity: 1;
-        }
-
-        .note-box {
-            background: var(--color-bg-1);
-            border: 1px solid rgba(var(--color-teal-500-rgb), 0.2);
-            padding: var(--space-16);
-            border-radius: var(--radius-base);
-            margin: var(--space-16) 0;
-            font-size: var(--font-size-base);
-            line-height: 1.6;
-        }
-
-        .note-box strong {
-            color: var(--color-primary);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .flex {
-            display: flex;
-            gap: var(--space-8);
-        }
-
-        .flex-col {
-            flex-direction: column;
-        }
-
-        .flex-between {
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-mono {
-            font-family: var(--font-family-mono);
-            font-size: 12px;
-            word-break: break-all;
-        }
-
-        .loading {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(var(--color-teal-500-rgb), 0.3);
-            border-top-color: var(--color-primary);
-            border-radius: 50%;
-            animation: spin 600ms linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        footer {
-            margin-top: var(--space-32);
-            padding-top: var(--space-24);
-            border-top: 1px solid var(--color-border);
-            text-align: center;
-            color: var(--color-text-secondary);
-            font-size: 12px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AES-256 Vault" />
+  <meta id="metaThemeColor" name="theme-color" content="#101819" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>AES-256-GCM Encryption Vault</title>
+
+  <!-- Встроенная 180x180 PNG иконка в цветах макета для экрана «Домой» iPhone -->
+  <link id="apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAABgFBMVEX8/PkpfYpAs8QiWmRRk5yMxc1GxddcqLM0bXY4j5wcQkrG/P5CmqdGgotJ0uVFwtUlcHxnuMM7dX5Bp7cshJIdSlKG4+8nZG9soqtVmqQyhZJ4usNDuMk6Z26a1d0eTlZAfIVMiJE0kqBGssFIzuFEvM4/kZ5RfIIlbHfm//87iZU4nq3j6edZo64xjJrL2dh7zNciZXBerLcmdoI5gIw1aXFgr7pom6MfUVpGqbcvWWBDoK4YPENSkJk/a3IvgY5diZA3laNBcXk3fIdHyNtAlqIiXmhQjZZFrbw3YmlFeIBFwNI+rr9K1uosdYFTlqCz+f5Nj5hvq7QqgI40dH9Xn6kmc38gV2D+//9Ef4glaHPz//+szNEyj50ZRU0neYaZur4cSE8jYWw6o7NMi5Sm6vIdRU03cXoaQEdDnas7qLkvZG09eIFflZ02maiCqrDX//8tiZc1go49jZk+maYgVF1EpLNIhY4qb3oufIhHy942eIIyiJZjs746hZH8/PmLwpQtAAAWY0lEQVR42q3c/V8S2R4H8PFplzRLWR9QS0W3NDUx08XcRMRN00oFU8MwiSAqIbOtsM362+95nvPwPTND3c9v99rtvv30mcPM5Cvn1R9/vPvj3WOSRpJrLDf8w39pI8so+W0ePvyD5cuXL3+TvH379hPNA5SbJP+STOD8wJkjWcX5hvMUpVwuh0jm50/cOPj3hsyu7JERu3vUi31ZqGX2hMYOoHY0s0Z+ZI0X+yGOyxZqiX1TZ0Nl29QYbZg18lU9uhxmg2UHYvupHV60YbaAdbjiZmit7C+e7J9QO4ZZInPgb1pAt8oe9WJj+AMbO4DasZthsAqX2fJIkPrhQ40tTdvKVsvW1fNM7UBmQRbEf6SocJA9KrGlsr/IbI+NeKg1tGkGwLpcqltjk7C275ls77KViZhqBzS75H/s0etWThI6bK5+qLXNN3JZYpsTsaodTzP3/adGc6vswGVTNqCegNXuxejAZon8HxzFDW5kdFRm37t3LzhbVn9T1RpaM6vkP93oboV9A2A/FGyUL+ZG6lY7nmYDrMttbLDsh5paZfuq3VmraNVsFcvuX2YDZVvVHA2aRc2S8QqLBzuo+p5f2YBaHghHs3G4ZrXmK1oAtnXao8YVaS07oNrRi2bbkM1XwMhsS9m+G1HKFhPhwzbVKlofhy9ZcsNl3/Ar+569bE1tVO3IRQPmK96B2AEm4lU2sBBd7ahFu4PWzU/cWNi/UraHWp+1hjaKhsQmXFX/QtmAWpq1VLVAS0Xr5idg/Mq2X49G2f5qtWoHLlraxhNrbGX/ZmP7TiSIGlWtoOszy2wP9aPAE7GqtYEI9CMD7W/2nPVvXjd+6ufjPbsaHoijriOw2bpo/5s+bR72ro2BQGizaA+wegNiv0v1Kdn9TPdUq1UbaHZ0WItmXuBJwPLgZTas3FlLUdXurJWBSGg2ad+iiZhg1XcJ4Auna+wViPSseE9/EkDxUFuqFuir/mhS8n/Ea7xhkqjuO1T2xkZ9ReZq8cfg279FlPPaPhAVLU8aMBPxf0h8VX1ves3UNvL3YgZX8l7mUemSWjlB5GPPMScNF43MuOSrDPyI/rnwjQBv9kaV6BcfWsjfvNFPVC6p7QOpB03IeBTkF//255Oenp6Sm57gmXHT+X329lt6G/2AuPWqH2hV81V7oLVl4JZRhTd+u9LTs9N26/kzI8/l3FLzwUhb285OaWbgr9uXkU1lywOBqg6CZjVT8pOenQ/PAsX+Lcj00mDn7ct4vcTN2Oa1qFyKAdC4Zkq+9uhKTxut+PktVJWWHTglPYM0pdJOWxti7yD2g5v/YjZv23ot0qp90axmdHE1XvunZ4eQb7XtlJR1uhkA0tnZmdESQclkBloGERyxZ/66jGyUTS5JbSDaqv3Q1IxqRvfdV0p4GM/bdpAXS2i+8/yFM0vyO8ttmj2aPpZtnmo1nhkYLCF2aWAP47j6rfeq9XNaQxPzVWK+MUNqbiv1zKhYWTuram3e5ubmJZrmagSzUdm3iVpi26r2QV/hZvzIPrODh7HDyLoZrlg39wkzRa+jLGE2VU9MyGqtamkfwCei8joJm1HNj6/NtJGaZzq9zH5F9wmzi8bsTMsOViOaPBHjrOafipYbJtX8+PEo6bmtx2b2LtoHjdiRlhJS76lq6z6gW1NRtTA//oeaB7zNlgtQn7SLdtXxAaQe2J74Iamt+/BA/8n2jMw3ep5L5u8BzUHRxWg0uhRHXZe+p3/8ILu+bKjlfbjPiPpt3p/8rHv8brTng6dZG4e1aA80Vu+0Dd6eIGqgankf2tO4/HZJmP/oROO4VZqp02wrGkZHlyKDOzsDzT8kdUC0uw9074w+B7H51Sgex45+OlvNP4mOVjODbYO/T8zRWV/W1Crasg8+6HevSNFtPTpZMwco2kSvy+h1NOudgfTcR171Zduo1Xd5UtViHK8eoqKf43GAZOs46kZHlzKDO4O3f0hqyz7cV73quzxyk0TMr0Zx0VbzbN1mKzpabSmVBopzczIa2of7Uv2R8hZBjGPyy8wHsmivmr3McNESuijQuOqW5jm4ahNtVC2KnrzX8+zZh55OkGw3A0Vb1lF00VG06sHbc6tzln0g9EeONl/nkSdYWvQkW0cgc51FpxV0rRatDpRKmfbVVVr1J2DUH7Fa/is5+S+3RNGT39vwOjzI9ZkldHpdQ9fWM4No1Bz9wIp+3NhoHiD0ibARmd9Pdn5AZ0dnEHK9ZhWNzLVoZLDUkl5dnftI0J/4DypIo1bQ8kDwKyRW9Pu3M8+f3aKT/uuvYDV7nRwuOp3W14H3gUbdvEqqvnnTAw2qr9IzevL9yt8z6DpEkwbFYM1Q0SoZo7E5baIHSoN9q9/4Pj7J6H8taD7rq+hBlha98ncPvg6/+5Ghc8N2ETJzmpkldC0w2qz6Kiv61eTKyFsVPTsLkoOZXXSaotPFojzpWm0Joff80HPKjwOJv7Z9xNDvFfTsrD85mJmhJbNADyL0U3ol3jTQ7PgwfoaJqMnjN570yNFlhp4NRIbODbvZKJqg+1afoqo90e+0qumPEfKzg6Ots/A7NQBzs2qW0O0U/Y2iLzH0Jw39cU76YUJJfcOO9iC7z97b2317kfheX3Pz9rbdrK+jXUb/0NCXFDSgxi+Y6XV4NK2gvcSCvN2XyediUyixXD6zzeDCnE5bizbRnwz0D4p+p/wMJHsr3sjRDyj6dyAweS8fc6TE8tU0cpvmom4m6IyOpj8oaaIBNbsOBXrWW8zNaBgqmbBPl9JWc1E2c/SWi/4k0JfEPD4KtKIm6yCHB0UPzHqB3Xcy2/GcAyRXTad9zRjdHhD9ylSTv/Kh1+H0xYMZHW0jI3Mk5oCJxYvpIOZ2dJvXsh0ADapl9PNnOwx9G4h0MDfbzFSdNs3qOFT0JR19SUZrasJufMzRNwka9Coff8gcd8344MBHiKuuFtNeZgWNL8T+CRDdz9GmupGi0XVoR++p6dtuzrmXXnIznEqlNpOn4vvIRYv+Zo7e+mpBT6hoWd3I1rFydNYPovf0oGMjfcpbzo+FWVKpsTxv+7RWtJspOsvnYaIvKehJVc3YbB0meg8I+axurrJSp07D4UplGKdSQexTpo6tU7ViVovG6BYT/enBCkdf9PcTtKuWyuaTltF7ezYxNhfzwozEWYpA7rBQn7bjhXiZKbqZoy95oIlanQgys+uw61+C9hRjdHqdFZ1HLWfba5SE2EjNvp0YejIpgmY2DhQVvcLNK5cMtK7GefcKPwFMdy1b0cqNXHMxQvuMRZG5xi66ImIj9Rj9fqbi2ZqHmaCj3ugLhn6vqhn7Hb0OLeg+Ldvb6Sir8xSbMZl+lBSJml2i+WFeddRizkYjAHrFRINqhr7gaNDq3i83F2v0vJtKVohZfPxhdThJ/xRyw+01s2bZTNFPCfrCE03U0uX4jpjp4bG8PDFzC6PtYJx0NEonENscbo/ympk6W9lkX8zi4Wg1K2aCTmP0MoS+kNCumrNx0eQ6ZOjOPauX3Cuna+usTFq0FFI13c7UGK5aJfNPFUIexugBX/SyswKr8TpGpvuXvxJ0Zs/mpehijS0gPyyj6RZcdHSYHCs1g8zMPugLF62pKfsVuw53TfS2QW5OF9s5Olk1k0wKdLZWA8hsHCZ6hZlNNFGrZb8i60DXYcPXHzO3npcygFV6hkoXIzmKnrKEfjEXR/f5lpqxOTB6xFTjkHWcLSP0AEFbuJRczTkBk0u6bNM8PAygVyA0VrsTYexJgr6A0M1akDnmBE4smW03r0CBrsUHBooSeoWiRwy0UEtlT5JJo+vweI6gTatrjuacOpLLErVWMyVz9DmMnhbooxHKfi+Xjcxk0rvHWwwNgvGromItUo8ZfZizuynIrKCnPdBHR0bZk2wdXQ0gmv7VgziG6yoaH+WuWiN7o6cZennZmZ4+Asp+j9dxgdbB0UtypM+OaHstVh86tlkZhmvm6C2OJl266AsJPW2WjcwjeNINWxQdaQbF5EM6OVUfemosTKsGzMPt8YFM1B99IdSibByEvkDX4d2t1YEPCO3+ZAYOeR/O7j1/Fp0FzOiPoDqQqeF5fF2W0CMyehmjLy7MsknR6BbveGsfoW8h9LoacVvcPvwTaLRq0MzQ53Z0v0CrZWP2CkEvNxzvn0No9/mj9jPosotWyChW9BG/Dgm6/8Jk4182jdexpaKLetA6KmO/gNbNCJ0haDxqrWkF3d/vqgWbrgOjv2U+3BqMyN6olFp204KO5fMxH/SwYa5kLegRZFbRetkoRxiNDrxzjo7CsaGn4qlyORWf8kAPA2YFfXHE/tyxR0Uv9/e7ZQv2EVnH8X7HOEHHLWj0uA3PI14OVyrhchxGh4e1VHzRRyp6eVkum7DxL2HrGH8KosWd2nAYQsdS+OVHJZyKBUFXKjB62gvtls3ZpGiMHmdo9XlDuiWG0XnkQgMIh/IwugKbw0HRX5dNNv46XsfW+fghQ9dgc3YzVT86pKAls44+GhHmo2n22ULRX132hWBf8HXY0fT2AUaTeVQqZXgeMlqahoTet6OXGZqqJTb+KlnH+eFhGaOr0XY4FrQTD5XD4XIIvhAltGoOh63oaQNtsvtR0V+3OsYPexH6w2C1ZjHb0J5HnkBXdDNBt0voEWK2oDV2PykaT7o3FGkD0OJj2IJGAymD43DRlYppltFdHugtVU0vSWymk2Zo96ZMzWblZ9DlihH2Fn4YRJNJk9MBLYCgtyA2Qx/e8UOHEzZ0KGRHh2EyR493QOgLBW2wl4kZr+NOAaNbEHpzEzCjddSP3pzX0WEXvaSh2U0FhDbZDF1gaGTGMe6C/y/osIm+e2xDd0lojf2VTrq3sDZP0GOblvw6OhwG0Fve6HND/ZWa6TrW5uMInfwJ9Px8EHQ4bEE3YPSRuOfU0OcA20Bbzanrv4JWwOVyWUOzqo8gNMTeIgdeYW3t5OfQU8lEAn4QI+iwWXJZQ6OnABPdRS/Ec1W9xc3kk6Ww1uSDTljQzlQsZvnC5nwobKRcVtD7GM1GfcTRZwy9y9Aae4sW7YtO2dH2Z0SELoNkFISOcHSXiyZ3nmdnyIzVLlpm45yTdTQ1nVQpOqWGkjF6s150SkeX3VQQOsvRZwqaFo3Nu874OMjmRWN0G0KnLElcT9T7WiyhostlHT1O0LsYfeSiz84uujj6cBxknzP0AUbnvdAb+frQ+RMZXS77oY809C5GH2L2uMZGZoxuwugdhE55oOt7WzOVPDkR6HIZQM+B6DMUGW2yz0XRAdD1VZ3f4E2XgTD0uEAfuUULdIPT22uyz13055NqyQe9mKjjDXUusUjQZThsHuP7dwl62kTvUjTIHj9k6MUkQydwDDNGLybyARcylU8sEnTZAz0MobnZRQNsXvQCQye00O+CoJF6MZmPTfkmlk8ueplDIYJeRRKKZvuYtqB1tih64WBsEB15BtoNrhplI+Eb8gtPrOgQQqOHgL1vXuhdgi70Gmycw16G/pxqactVPdFUHSxWM/n3t8rZeKbvKUEfe6ILEJsW3fR5YWjh+mlbLr6Z8FRv1GEG0fSfSgyFa/HM0vmdQ/wUsNvV5aKVdTQ4awWAfSiKHhpajJdKp2NeaKwG2RtKyL/uOR8KWcnoUFmPRGqHEnoamjRCrxF2QWFL6O7PYzl2JV63qq9vgDnRMj8PmENu8KTjlV6KbpDQZyYaYBMzRQ8l8mgfKUwTYf+Bfx/X1cxbEzLMITnl9nhmO1RQ0dwso5vWTDYOQSNzdzfbx/UgAZRqiBIU4wMPr6PXgu4S1yFCN4HsAl/Hy5cLm7m2XDJVrzhUd8pZdOCVCxi9TzeNrsRpCxpiowcthn7RvRgpxX6q6jrRuOho7xpFN9ALcRpYB0Mb7IKEfjG02VJCq/6ZedQDD6NF95ULCI3u8gx0F4BW2YWCuA4R+vViPIc+ghPsjLhOTov/Oxw9auFFr1H0Mf1ENIsm6IMmiI2LFujW7sRpLIcHYhxqgcyB4PgqzDSHEODOHXIdWtANBI0CsAW6+8WLN60LY/lYLj6WgI/joHDvQUfjmXh4rWmNHx4cfWasg6INNg5Hv3zx5s3rxSQaiFWtyee94mXO9jY1yZM+g9fR4Hz+DLObKHqIoJG6mst5qwl8I4jblJexOVI7wf/3d/ikKVormqNhNkWTUbdi9UYcqSPQrsHO5wOHXIPr1HygruMMLvqYoAF2E0GzK/HNm/u463wud5rcTGwESnBzOdy+FMnEsfnAXQdDQ0UfOwufQbaLJvu4f/8+2nUeTwTdO/3/2JicXa9GItXhXmbmRRP0GXAZYvSClX3AR91K1K2Lm6c5VHY8OZbwWIl0hvvvolwh5MhSeQ3/f9Pzbp+v4+wMLJqgbewDOmpe9f033RtJxM7nT6vJsbFUyuvRKiU/TarBLxpJKsPZ6BImV7N4GmwcUtEKeldHw2wXzdT3W4cSydM8cUficfHzr/ZE7cH/KlAc/8tX1VoIL1GMY19H60ULNMQ+IKMm6lamvv964fpY/DSv5lRPRCQe8U58KTuPyczMx7ELmgV6aGhBc3P2AUGzqoX6fmv3YmIsGT8FIlmCpLoUHQ6dkKdnYSbjAIoWZoa2sQ8OpKrxJwxT33/T+npoceO6/ZnR5y6VPQHMnxTIAbWgmD3GwYu+S9CyW2WTqg01hr9pbX0t5SVKt5IhN3opPPy/w3+u2HwoxtFlMyto6beW2Z8ldavKlvw8L+S8fKl8I0NqpG+DnnVSz37mu47825lsgbarYfILq3hhQSmeXD6yucFi5uOgaIAtTpLPipqw3/iB5YbtWPGnyciHwiyhu8CiKdrOZsujasGW0+rHhc/UgwMhRvfvZM7BzBLak03Ugv2itdVSr0ULUaX7SSQmNRvmri59HKxoF+3FFmrGtlxu0P/clK5JKRQkMjd3eZkxet+RTyore8Fld2OkhQthTWqB5w7OISWjmhVzl91M0PBlrrKZmrnN0xjgqljZKUJf0RIyrpmau0yyZt53Xr/0ZsufA+wLgFfmAloFqrwH72BkUjMzd4FmMQ6Mfl0PW8BBr/kqQrWOy+kgwWJC5mY5kJmj7ewFiK0dt0C/klftlUkZd5+JvcmmucOR7h1ctqVsCf7ZAta9unaf5S7NsSDvWsim2UUHZ4vA4IIBVrh370pcKibkXV+ya+5wWl/7sQH1wUFAsTYFSUu9nLwLig0zGQdGt9bLPvAna9eaDm4Q4ThQzMiGmaANtqca+NSQDmGjZZdsiBt2PSOTFTND18X26tnXXC8ZMo9zdEA2fCiD49DXXBdaJWtmCW1jW8v2U4/r16DBbvAWK2TJPO7ghz2T/RJiL8BlB18IwFbpyn99rNUszBitsFsDll2v2np+2HKs1+yaKTo4G55IoFNPP6eDiGEzR4Nse9lBhh3848Uqlsiy+dCRnvaCseudyDj0KS7BLF5BNs0yGrwkrU9T+vXoOxE7G8xdgyzMh859/ek6aNngKVLXPdNdX7FMds13HOUVUVC2n7pguzXV2aZc/tK+UTMyo9/Z0V9tyWz7J2SgYUNld+wDbjD7+2bN1MzRAdjdAcqu6zlg319skInZRXuzbWX7DRtmu+59DzAXd4xrZhmtsX3L9psI9JDYAbgt6bCaC47tta1n2V4fNPU+23qChdgl3ykU/gef3t+7FbXBcwAAAABJRU5ErkJggg==" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+
+  <style>
+    :root {
+      /* Фирменная палитра исходного макета + Liquid Glass слои */
+      --teal-300: #32b8c6;
+      --teal-500: #21808d;
+      --teal-600: #1d7480;
+      --slate-900: #13343b;
+      --slate-500: #626c71;
+      --cream-50: #fcfcf9;
+      --red-500: #c0152f;
+      --red-400: #ff5459;
+      --orange-500: #a84b2f;
+
+      /* Параметры тёмного Liquid Glass (по умолчанию) */
+      --bg-base: #101718;
+      --bg-grad: radial-gradient(circle at 22% 16%, #13343b 0%, #101718 68%);
+      --glass-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(30, 44, 46, 0.50) 48%, rgba(18, 28, 30, 0.66) 100%);
+      --glass-well: rgba(9, 16, 17, 0.46);
+      --glass-track: rgba(9, 16, 17, 0.56);
+      --glass-thumb: linear-gradient(160deg, rgba(50, 184, 198, 0.42) 0%, rgba(33, 128, 141, 0.28) 100%);
+      --glass-rim: linear-gradient(140deg, rgba(255,255,255,0.62) 0%, rgba(50,184,198,0.34) 30%, rgba(255,255,255,0.06) 60%, rgba(50,184,198,0.30) 100%);
+      --glass-shadow:
+        0 24px 50px -12px rgba(0, 0, 0, 0.58),
+        0 4px 16px rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.46),
+        inset 1px 0 1px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.35);
+      --well-shadow: inset 0 2.5px 8px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --text-main: rgba(245, 248, 248, 0.96);
+      --text-sub: rgba(196, 212, 214, 0.68);
+      --text-muted: rgba(167, 185, 187, 0.48);
+      --accent: #32b8c6;
+      --accent-strong: #21808d;
+      --accent-soft: rgba(50, 184, 198, 0.16);
+      --btn-text: #0c2227;
+      --cipher-color: #8ee8f2;
+      --stat-bg: rgba(12, 20, 22, 0.46);
+      --toast-bg: linear-gradient(155deg, rgba(36, 54, 58, 0.88), rgba(16, 26, 28, 0.94));
+      --chip-bg: rgba(255, 255, 255, 0.10);
+      --chip-border: rgba(255, 255, 255, 0.16);
+      --sheen-color: rgba(190, 245, 250, 0.14);
+
+      --elastic: cubic-bezier(0.32, 1.38, 0.46, 1);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Светлая тема Liquid Glass (Cream + Teal из ПК-версии) */
+    html[data-theme="light"] {
+      --bg-base: #eef3f2;
+      --bg-grad:
+        linear-gradient(180deg, rgba(19, 52, 59, 0.92) 0%, rgba(33, 128, 141, 0.42) 130px, rgba(244, 247, 245, 0.0) 280px),
+        radial-gradient(circle at 20% 25%, #e5f1f2 0%, #f8faf7 72%);
+      --glass-surface: linear-gradient(155deg, rgba(255, 255, 253, 0.82) 0%, rgba(252, 252, 249, 0.60) 52%, rgba(236, 245, 245, 0.72) 100%);
+      --glass-well: rgba(255, 255, 255, 0.72);
+      --glass-track: rgba(19, 52, 59, 0.10);
+      --glass-thumb: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 247, 248, 0.88) 100%);
+      --glass-rim: linear-gradient(140deg, rgba(255,255,255,0.96) 0%, rgba(33,128,141,0.28) 32%, rgba(255,255,255,0.45) 64%, rgba(33,128,141,0.22) 100%);
+      --glass-shadow:
+        0 18px 42px -10px rgba(19, 52, 59, 0.14),
+        0 4px 12px rgba(19, 52, 59, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 6px rgba(19, 52, 59, 0.06);
+      --well-shadow: inset 0 2px 6px rgba(19, 52, 59, 0.08), 0 0 0 1px rgba(94, 82, 64, 0.16);
+      --text-main: #13343b;
+      --text-sub: #4c5e62;
+      --text-muted: #708084;
+      --accent: #21808d;
+      --accent-strong: #1d7480;
+      --accent-soft: rgba(33, 128, 141, 0.12);
+      --btn-text: #fcfcf9;
+      --cipher-color: #134a52;
+      --stat-bg: rgba(255, 255, 255, 0.64);
+      --toast-bg: linear-gradient(155deg, rgba(19, 52, 59, 0.90), rgba(29, 116, 128, 0.94));
+      --chip-bg: rgba(94, 82, 64, 0.10);
+      --chip-border: rgba(94, 82, 64, 0.16);
+      --sheen-color: rgba(255, 255, 255, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Вязкий фон с бирюзовыми потоками за стеклом */
+    .liquid-stage {
+      position: fixed;
+      inset: -12%;
+      z-index: 0;
+      background: var(--bg-grad);
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 46% 54% 60% 40% / 44% 48% 52% 56%;
+      filter: blur(66px);
+      will-change: transform, border-radius;
+      opacity: 0.65;
+    }
+
+    html[data-theme="light"] .orb {
+      opacity: 0.42;
+    }
+
+    .orb-1 {
+      width: 82vw;
+      height: 82vw;
+      max-width: 480px;
+      max-height: 480px;
+      top: -8%;
+      left: -14%;
+      background: radial-gradient(circle at 38% 38%, rgba(50, 184, 198, 0.65) 0%, rgba(33, 128, 141, 0.35) 55%, transparent 78%);
+      animation: float1 24s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 86vw;
+      height: 86vw;
+      max-width: 500px;
+      max-height: 500px;
+      bottom: -10%;
+      right: -16%;
+      background: radial-gradient(circle at 46% 46%, rgba(33, 128, 141, 0.58) 0%, rgba(19, 52, 59, 0.48) 55%, transparent 78%);
+      animation: float2 28s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 60vw;
+      height: 60vw;
+      max-width: 340px;
+      max-height: 340px;
+      top: 42%;
+      left: 24%;
+      background: radial-gradient(circle at 50% 50%, rgba(94, 82, 64, 0.25) 0%, rgba(50, 184, 198, 0.22) 55%, transparent 76%);
+      animation: float3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      50% { transform: translate(11vw, 9vh) rotate(45deg) scale(1.1); }
+      100% { transform: translate(3vw, 19vh) rotate(95deg) scale(0.96); }
+    }
+    @keyframes float2 {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      50% { transform: translate(-12vw, -11vh) rotate(-55deg) scale(1.12); }
+      100% { transform: translate(-4vw, -20vh) rotate(-105deg) scale(1.02); }
+    }
+    @keyframes float3 {
+      0% { transform: translate(-7vw, -5vh) scale(0.95); }
+      100% { transform: translate(9vw, 11vh) scale(1.14); }
+    }
+
+    .noise-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Прокрутка строго в безопасной зоне iPhone */
+    .app-viewport {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding:
+        calc(max(env(safe-area-inset-top), 14px) + 4px)
+        calc(max(env(safe-area-inset-right), 15px))
+        calc(max(env(safe-area-inset-bottom), 18px) + 12px)
+        calc(max(env(safe-area-inset-left), 15px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      padding-bottom: 8px;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Материал: Густое гибкое стекло Apple Liquid Glass */
+    .liquid-glass {
+      position: relative;
+      border-radius: 24px;
+      background: var(--glass-surface);
+      -webkit-backdrop-filter: blur(40px) saturate(190%) contrast(106%);
+      backdrop-filter: blur(40px) saturate(190%) contrast(106%);
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.44s var(--elastic), box-shadow 0.35s ease, background 0.35s ease;
+      isolation: isolate;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.2px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .liquid-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        250px circle at var(--gx, 18%) var(--gy, 12%),
+        var(--sheen-color),
+        transparent 70%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Шапка (в светлой теме надёжно держит белый текст статус-бара iPhone) */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(50, 184, 198, 0.44), rgba(19, 52, 59, 0.65));
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25), inset 0 1.4px 1px rgba(255, 255, 255, 0.62);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    html[data-theme="light"] .brand-text h1 {
+      color: #ffffff;
+      text-shadow: 0 1px 8px rgba(19, 52, 59, 0.35);
+    }
+    html[data-theme="light"] .brand-text p {
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .glass-pill-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: none;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      backdrop-filter: blur(26px) saturate(180%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.20), inset 0 1.2px 1px rgba(255, 255, 255, 0.56);
+      transition: transform 0.42s var(--elastic), background 0.25s ease;
+    }
+
+    html[data-theme="light"] .header-bar .glass-pill-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .glass-pill-btn:active {
+      transform: scale(0.91, 0.87);
+      transition-duration: 0.06s;
+    }
+
+    /* Жидкий 3-позиционный переключатель вкладок (Encrypt / Decrypt / About) */
+    .tabs-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--glass-track);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      backdrop-filter: blur(30px) saturate(180%);
+      box-shadow:
+        inset 0 2px 7px rgba(0, 0, 0, 0.28),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+        0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .tabs-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      height: calc(100% - 8px);
+      border-radius: 999px;
+      background: var(--glass-thumb);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.22),
+        inset 0 1.4px 1px rgba(255, 255, 255, 0.68),
+        inset 0 -1.5px 4px rgba(0, 0, 0, 0.12);
+      transition: transform 0.48s var(--elastic);
+      z-index: 0;
+      transform-origin: center center;
+    }
+
+    .tabs-thumb.is-morphing {
+      transform: translateX(var(--thumb-x, 0%)) scaleX(1.16) scaleY(0.88) !important;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: color 0.24s ease, transform 0.34s var(--elastic);
+    }
+
+    .tab-btn.active {
+      color: var(--text-main);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      animation: panelIn 0.34s var(--spring);
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Карточка */
+    .glass-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card-head {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: -0.01em;
+    }
+
+    .badge-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      color: var(--text-sub);
+    }
+
+    .glass-well {
+      position: relative;
+      z-index: 3;
+      border-radius: 17px;
+      background: var(--glass-well);
+      box-shadow: var(--well-shadow);
+      transition: box-shadow 0.28s var(--spring), background 0.28s ease;
+    }
+
+    .glass-well:focus-within {
+      box-shadow:
+        var(--well-shadow),
+        0 0 0 2px var(--accent),
+        0 0 18px var(--accent-soft);
+    }
+
+    textarea, input[type="password"], input[type="text"] {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      /* 16px исключает авто-зум Safari iOS при вводе */
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    textarea::placeholder, input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .cipher-textarea {
+      padding: 12px 14px;
+      min-height: 108px;
+      max-height: 210px;
+      resize: none;
+      display: block;
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+    }
+
+    .plain-textarea {
+      padding: 12px 14px;
+      min-height: 108px;
+      max-height: 210px;
+      resize: none;
+      display: block;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      padding: 3px 6px 3px 14px;
+      gap: 6px;
+    }
+
+    .key-input {
+      height: 40px;
+    }
+
+    .well-actions {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-chip-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-glass-btn {
+      border: 1px solid var(--chip-border);
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.38s var(--elastic);
+    }
+
+    .mini-glass-btn:active {
+      transform: scale(0.90, 0.86);
+      transition-duration: 0.06s;
+    }
+
+    .icon-btn-inline {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--chip-border);
+      border-radius: 11px;
+      background: var(--chip-bg);
+      color: var(--text-main);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.38s var(--elastic);
+    }
+
+    .icon-btn-inline:active {
+      transform: scale(0.86);
+      transition-duration: 0.06s;
+    }
+
+    /* Главная кнопка действия в бирюзовом жидком стекле */
+    .liquid-cta {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--btn-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--teal-300) 0%, var(--teal-500) 100%);
+      box-shadow:
+        0 16px 32px -8px rgba(33, 128, 141, 0.46),
+        inset 0 1.8px 1.2px rgba(255, 255, 255, 0.65),
+        inset 0 -2.5px 6px rgba(0, 0, 0, 0.20);
+      transition: transform 0.44s var(--elastic), opacity 0.25s ease;
+    }
+
+    html[data-theme="light"] .liquid-cta {
+      background: linear-gradient(145deg, #279aa9 0%, #1d7480 100%);
+      color: #fcfcf9;
+    }
+
+    .liquid-cta::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -40%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: rotate(22deg);
+      animation: sheenSweep 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheenSweep {
+      0%, 66% { transform: translateX(-160%) rotate(22deg); opacity: 0; }
+      78% { opacity: 1; }
+      100% { transform: translateX(350%) rotate(22deg); opacity: 0; }
+    }
+
+    .liquid-cta:active {
+      transform: scale(0.96, 0.92);
+      transition-duration: 0.06s;
+    }
+
+    .liquid-cta:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    /* Инфо-плашка */
+    .note-box {
+      position: relative;
+      z-index: 3;
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(50, 184, 198, 0.24);
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-sub);
+    }
+
+    .note-box strong {
+      color: var(--accent);
+    }
+
+    .note-box.warn {
+      background: rgba(168, 75, 47, 0.14);
+      border-color: rgba(168, 75, 47, 0.28);
+    }
+    .note-box.warn strong {
+      color: #f59e0b;
+    }
+    html[data-theme="light"] .note-box.warn strong {
+      color: #a84b2f;
+    }
+
+    /* Карточка результата */
+    .result-card {
+      display: none;
+    }
+    .result-card.visible {
+      display: flex;
+      animation: popIn 0.44s var(--elastic);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-box {
+      padding: 12px 14px;
+      min-height: 76px;
+      max-height: 190px;
+      overflow-y: auto;
+      font-size: 15px;
+      line-height: 1.48;
+      word-break: break-all;
+      white-space: pre-wrap;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .result-box.is-cipher {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--cipher-color);
+    }
+
+    /* Статистика (из ПК-версии) */
+    .stat-group {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-group.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat-item {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: var(--stat-bg);
+      border: 1px solid var(--chip-border);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .action-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-glass-btn {
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.38s var(--elastic), background 0.25s ease;
+    }
+
+    .action-glass-btn.full {
+      grid-column: 1 / -1;
+    }
+
+    .action-glass-btn:active {
+      transform: scale(0.93, 0.89);
+      transition-duration: 0.06s;
+    }
+
+    .action-glass-btn.copied {
+      background: rgba(50, 184, 198, 0.25);
+      border-color: var(--accent);
+    }
+
+    /* Карточки раздела Справка / About */
+    .about-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      position: relative;
+      z-index: 3;
+    }
+
+    .about-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-sub);
+      position: relative;
+      z-index: 3;
+    }
+
+    .about-list li + li {
+      margin-top: 5px;
+    }
+
+    .code-block {
+      position: relative;
+      z-index: 3;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--glass-well);
+      border: 1px solid var(--chip-border);
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--accent);
+      overflow-x: auto;
+      word-break: break-word;
+    }
+
+    /* Футер со ссылкой разработчика из ПК-версии */
+    .app-footer {
+      text-align: center;
+      padding: 6px 8px 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .dev-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Всплывающий Toast */
+    .glass-toast {
+      position: fixed;
+      top: calc(max(env(safe-area-inset-top), 14px) + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-84px) scale(0.9);
+      z-index: 90;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--toast-bg);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      backdrop-filter: blur(32px) saturate(180%);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: transform 0.42s var(--elastic), opacity 0.25s ease;
+    }
+
+    .glass-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .glass-toast.error {
+      background: linear-gradient(155deg, rgba(192, 21, 47, 0.92), rgba(130, 14, 32, 0.95));
+    }
+
+    /* Модальные листы (Настройки и Установка на iPhone) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 10, 12, 0.62);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      padding-bottom: calc(max(env(safe-area-inset-bottom), 14px));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 440px;
+      padding: 12px 18px 18px;
+      transform: translateY(34px) scale(0.96);
+      transition: transform 0.44s var(--elastic);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-backdrop.open .bottom-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .grabber {
+      width: 38px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--text-muted);
+      margin: 0 auto 2px;
+      opacity: 0.6;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .sheet-sub {
+      margin: -8px 0 0;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      text-align: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .setting-block {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .setting-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .seg-row {
+      display: grid;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--glass-track);
+    }
+    .seg-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .seg-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .seg-opt {
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--spring);
+    }
+
+    .seg-opt.active {
+      background: var(--glass-thumb);
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .switch-row {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: var(--stat-bg);
+      border: 1px solid var(--chip-border);
+    }
+
+    .switch-info strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+    .switch-info span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* iOS Liquid Switch */
+    .ios-switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: var(--glass-track);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.28s ease;
+      padding: 3px;
+    }
+    .ios-switch.on {
+      background: var(--accent);
+    }
+    .ios-switch::after {
+      content: "";
+      display: block;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: transform 0.34s var(--elastic);
+    }
+    .ios-switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .step-item {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--stat-bg);
+      border: 1px solid var(--chip-border);
+      font-size: 13px;
+      line-height: 1.38;
+    }
+
+    .step-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 650ms linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1>🔐 AES-256-GCM Encryption Vault</h1>
-            <p>Client-side encryption with PBKDF2 key derivation and secure authentication</p>
+
+  <!-- Жидкий фон -->
+  <div class="liquid-stage" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="noise-layer" aria-hidden="true"></div>
+
+  <div id="toast" class="glass-toast" role="status" aria-live="polite"></div>
+
+  <main class="app-viewport">
+    <div class="app-shell">
+
+      <!-- Шапка -->
+      <header class="header-bar">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fcfcf9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="3" fill="rgba(255,255,255,0.18)"/>
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+              <circle cx="12" cy="15.5" r="1.3" fill="#fcfcf9" stroke="none"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 data-i18n="appTitle">AES-256-GCM Vault</h1>
+            <p data-i18n="appSubtitle">PBKDF2 + AES-256-GCM · Оффлайн</p>
+          </div>
         </div>
-    </header>
 
-    <div class="container">
-        <!-- Alert Messages -->
-        <div id="alert" class="alert"></div>
+        <div class="header-actions">
+          <button id="installBtn" class="glass-pill-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"/><path d="m7 8 5-5 5 5"/>
+              <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+            </svg>
+            <span data-i18n="btnInstall">На экран</span>
+          </button>
 
-        <!-- Tab Navigation -->
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="encrypt">Encrypt</button>
-            <button class="tab-btn" data-tab="decrypt">Decrypt</button>
-            <button class="tab-btn" data-tab="about">About & Notes</button>
+          <button id="settingsBtn" class="glass-pill-btn" type="button" aria-label="Settings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            <span id="langBadge">RU</span>
+          </button>
         </div>
+      </header>
 
-        <!-- ENCRYPT TAB -->
-        <div id="encrypt" class="tab-content active">
-            <div class="grid grid--2col">
-                <div class="card">
-                    <div class="card__header">
-                        <h3>Text Input</h3>
-                    </div>
-                    <div class="card__body">
-                        <form id="encryptForm">
-                            <div class="form-group">
-                                <label class="form-label">Plain Text (UTF-8)</label>
-                                <textarea id="plaintext" class="form-control" placeholder="Enter text to encrypt...">Hello World!</textarea>
-                            </div>
+      <!-- Жидкая панель из 3 вкладок -->
+      <nav class="tabs-bar" role="tablist">
+        <div id="tabsThumb" class="tabs-thumb"></div>
+        <button class="tab-btn active" data-tab="encrypt" data-idx="0" role="tab" aria-selected="true" type="button" data-i18n="tabEncrypt">Шифрование</button>
+        <button class="tab-btn" data-tab="decrypt" data-idx="1" role="tab" aria-selected="false" type="button" data-i18n="tabDecrypt">Дешифрование</button>
+        <button class="tab-btn" data-tab="about" data-idx="2" role="tab" aria-selected="false" type="button" data-i18n="tabAbout">Справка</button>
+      </nav>
 
-                            <div class="form-group">
-                                <label class="form-label">Password</label>
-                                <input type="password" id="password" class="form-control" placeholder="Enter a strong password..." value="MySecurePassword123">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">
-                                    <input type="checkbox" id="showPassword"> Show password
-                                </label>
-                            </div>
-
-                            <button type="submit" class="btn btn--primary btn--block">
-                                <span id="encryptBtn">🔒 Encrypt</span>
-                            </button>
-                        </form>
-
-                        <div class="note-box">
-                            <strong>💡 Info:</strong> Encryption happens entirely in your browser. Your password and plaintext never leave your device.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card__header">
-                        <h3>Encrypted Result</h3>
-                    </div>
-                    <div class="card__body">
-                        <div class="form-group">
-                            <label class="form-label">Cipher (Base64URL)</label>
-                            <textarea id="ciphertext" class="form-control" placeholder="Encrypted output will appear here..." readonly></textarea>
-                            <button type="button" class="btn btn--secondary btn--sm copy-btn" id="copyCipherBtn" style="margin-top: var(--space-8);">📋 Copy</button>
-                        </div>
-
-                        <div id="encryptStats" class="stat-group" style="display: none;">
-                            <div class="stat-item">
-                                <div class="stat-value" id="statPainSize">0</div>
-                                <div class="stat-label">Plain bytes</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-value" id="statCipherSize">0</div>
-                                <div class="stat-label">Cipher bytes</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-value" id="statTime">0ms</div>
-                                <div class="stat-label">Time</div>
-                            </div>
-                        </div>
-
-                        <button type="button" class="btn btn--secondary btn--sm" id="shareBtn" style="margin-top: var(--space-12); display: none; width: auto; gap: var(--space-6);">
-                            ↗️ Share to Telegram
-                        </button>
-                    </div>
-                </div>
+      <!-- ВКЛАДКА 1: ШИФРОВАНИЕ -->
+      <div id="panel-encrypt" class="tab-panel active">
+        <form id="encryptForm" style="display:flex; flex-direction:column; gap:13px;">
+          <section class="liquid-glass glass-card" data-glass>
+            <div class="card-head">
+              <span class="card-title" data-i18n="plainLabel">Исходный текст (UTF-8)</span>
+              <span id="plainSizeBadge" class="badge-chip mono">0 B</span>
             </div>
-        </div>
 
-        <!-- DECRYPT TAB -->
-        <div id="decrypt" class="tab-content">
-            <div class="grid grid--2col">
-                <div class="card">
-                    <div class="card__header">
-                        <h3>Decryption Input</h3>
-                    </div>
-                    <div class="card__body">
-                        <form id="decryptForm">
-                            <div class="form-group">
-                                <label class="form-label">Cipher (Base64URL)</label>
-                                <textarea id="cipherInput" class="form-control" placeholder="Paste encrypted text here..."></textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Password</label>
-                                <input type="password" id="passwordDecrypt" class="form-control" placeholder="Enter the password used to encrypt...">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">
-                                    <input type="checkbox" id="showPasswordDecrypt"> Show password
-                                </label>
-                            </div>
-
-                            <button type="submit" class="btn btn--primary btn--block">
-                                <span id="decryptBtn">🔓 Decrypt</span>
-                            </button>
-                        </form>
-
-                        <div class="note-box">
-                            <strong>⚠️ Warning:</strong> Only decrypt data you trust. Verify the source before decryption.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card__header">
-                        <h3>Decrypted Text</h3>
-                    </div>
-                    <div class="card__body">
-                        <div class="form-group">
-                            <label class="form-label">Plain Text (UTF-8)</label>
-                            <textarea id="plaintextResult" class="form-control" placeholder="Decrypted text will appear here..." readonly></textarea>
-                            <button type="button" class="btn btn--secondary btn--sm copy-btn" id="copyPlainBtn" style="margin-top: var(--space-8);">📋 Copy</button>
-                        </div>
-
-                        <div id="decryptStats" class="stat-group" style="display: none;">
-                            <div class="stat-item">
-                                <div class="stat-value" id="statDecryptedSize">0</div>
-                                <div class="stat-label">Plain bytes</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-value" id="statDecryptTime">0ms</div>
-                                <div class="stat-label">Time</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="glass-well">
+              <textarea id="plaintext" class="plain-textarea" data-i18n-ph="plainPh" placeholder="Введите текст для шифрования..." autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
             </div>
-        </div>
 
-        <!-- ABOUT TAB -->
-        <div id="about" class="tab-content">
-            <div class="card">
-                <div class="card__header">
-                    <h3>Algorithm Overview</h3>
-                </div>
-                <div class="card__body">
-                    <h4 style="margin-top: 0; margin-bottom: var(--space-12);">🔐 Key Components</h4>
-
-                    <div class="note-box">
-                        <strong>PBKDF2 Key Derivation:</strong> Transforms your password into a cryptographic key using 100,000 iterations of HMAC-SHA256. Each encryption uses a unique random salt (stored in the cipher).
-                    </div>
-
-                    <div class="note-box">
-                        <strong>AES-256-GCM Encryption:</strong> Industry-standard authenticated encryption. Ensures both confidentiality (encryption) and authenticity (tampering detection).
-                    </div>
-
-                    <div class="note-box">
-                        <strong>Random IV (Initialization Vector):</strong> 12-byte cryptographically random value, fresh for each encryption. Ensures identical plaintexts produce different ciphertexts.
-                    </div>
-
-                    <div class="note-box">
-                        <strong>CRC32 Checksum:</strong> Optional integrity check computed over salt, IV, and ciphertext. Helps detect corruption independent of AES authentication.
-                    </div>
-
-                    <div class="note-box">
-                        <strong>Base64URL Encoding:</strong> Safe text representation for transport and storage. Uses URL-safe alphabet (no +/ characters).
-                    </div>
-
-                    <h4 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">🧪 Testing Instructions</h4>
-
-                    <p><strong>Test Case 1: Basic English Text</strong></p>
-                    <ol style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Plaintext: <code>Hello World!</code></li>
-                        <li>Password: <code>TestPassword123</code></li>
-                        <li>Expected: Encryption succeeds, ciphertext is ~100 chars (Base64URL)</li>
-                        <li>Decrypt with same password → same plaintext</li>
-                        <li>Try wrong password → <strong>MUST</strong> fail with auth error</li>
-                    </ol>
-
-                    <p><strong>Test Case 2: Unicode & Multi-language</strong></p>
-                    <ol style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Plaintext: <code>Привет мир! 你好世界 🌍</code></li>
-                        <li>Password: <code>Пароль123</code></li>
-                        <li>Expected: UTF-8 handled correctly, emoji preserved</li>
-                        <li>Decrypt: Exact match including emoji</li>
-                    </ol>
-
-                    <p><strong>Test Case 3: Large Text & Performance</strong></p>
-                    <ol style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Plaintext: 10KB of Lorem Ipsum</li>
-                        <li>Observe encryption time (should be &lt;1 second)</li>
-                        <li>Observe mobile responsiveness (no UI freeze)</li>
-                    </ol>
-
-                    <p><strong>Test Case 4: Special Characters & Edge Cases</strong></p>
-                    <ol style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Plaintext: <code>!@#$%^&*()_+-=[]{}|;:',&lt;&gt;?/"</code></li>
-                        <li>Password with spaces and symbols</li>
-                        <li>Expected: All characters preserved exactly</li>
-                    </ol>
-
-                    <p><strong>Test Case 5: Reproducibility & Randomness</strong></p>
-                    <ol style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Encrypt same plaintext twice with same password</li>
-                        <li>Ciphertexts <strong>MUST be different</strong> (due to random salt & IV)</li>
-                        <li>Both must decrypt to same plaintext</li>
-                    </ol>
-
-                    <h4 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">⚠️ Security Warnings</h4>
-
-                    <div class="alert alert--warning" style="display: block; padding: var(--space-16);">
-                        <strong>Client-Side Only:</strong> Encryption runs entirely in your browser. No data sent to servers. However, JavaScript in browsers can be vulnerable to XSS attacks. Use HTTPS only.
-                    </div>
-
-                    <div class="alert alert--warning" style="display: block; padding: var(--space-16);">
-                        <strong>Password Strength:</strong> PBKDF2 with 100k iterations slows down brute-force, but weak passwords are still vulnerable. Use passwords with 12+ characters, mixed case, numbers, and symbols.
-                    </div>
-
-                    <div class="alert alert--warning" style="display: block; padding: var(--space-16);">
-                        <strong>Device Security:</strong> This tool cannot protect against keyloggers, malware, or compromised devices. Ensure your device is clean.
-                    </div>
-
-                    <div class="alert alert--warning" style="display: block; padding: var(--space-16);">
-                        <strong>No Key Recovery:</strong> If you forget the password, encrypted data is permanently inaccessible. There is no "forgot password" recovery.
-                    </div>
-
-                    <h4 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">🛠️ Technical Details</h4>
-
-                    <p><strong>Cipher Format (Base64URL):</strong></p>
-                    <code style="display: block; padding: var(--space-12); background: var(--color-bg-3); border-radius: var(--radius-base); margin: var(--space-8) 0; overflow-x: auto;">
-                        [32-byte salt] + [12-byte IV] + [ciphertext] + [16-byte auth tag]
-                    </code>
-
-                    <p><strong>PBKDF2 Parameters:</strong></p>
-                    <ul style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Algorithm: HMAC-SHA256</li>
-                        <li>Iterations: 100,000 (balance security & UX)</li>
-                        <li>Key Length: 256 bits (32 bytes)</li>
-                        <li>Salt: 32 bytes random (unique per encryption)</li>
-                    </ul>
-
-                    <p><strong>AES-GCM Parameters:</strong></p>
-                    <ul style="margin: var(--space-8) 0; padding-left: var(--space-24);">
-                        <li>Mode: Galois/Counter Mode (authenticated)</li>
-                        <li>Key Size: 256 bits</li>
-                        <li>IV (Nonce): 12 bytes random</li>
-                        <li>Auth Tag: 16 bytes (128-bit authentication)</li>
-                    </ul>
-
-                    <h4 style="margin-top: var(--space-24); margin-bottom: var(--space-12);">📋 Browser Compatibility</h4>
-                    <p>Requires modern browser with Web Crypto API support (Chrome 37+, Firefox 34+, Safari 11+, Edge 79+). No external libraries used.</p>
-                </div>
+            <div class="well-actions">
+              <div class="mini-chip-group">
+                <button id="pastePlainBtn" class="mini-glass-btn" type="button" data-i18n="btnPaste">Вставить</button>
+                <button id="clearPlainBtn" class="mini-glass-btn" type="button" data-i18n="btnClear">Очистить</button>
+              </div>
+              <span class="mono" style="font-size:11px; color:var(--text-muted)">UTF-8</span>
             </div>
+          </section>
+
+          <section class="liquid-glass glass-card" data-glass>
+            <div class="card-head">
+              <span class="card-title" data-i18n="passLabel">Пароль</span>
+              <span id="passStrengthBadge" class="badge-chip" data-i18n="passNone">Не задан</span>
+            </div>
+
+            <div class="glass-well key-row">
+              <input id="password" class="key-input" type="password" data-i18n-ph="passPh" placeholder="Введите надёжный пароль..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button id="togglePassBtn" class="icon-btn-inline" type="button" aria-label="Show password">
+                <svg class="eye-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              <button id="genPassBtn" class="icon-btn-inline" type="button" aria-label="Generate password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="7.5" cy="15.5" r="4"/>
+                  <path d="m10.5 12.5 9-9M16 7l2.5 2.5M18.5 4.5 21 7"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="note-box" data-i18n-html="encryptInfo">
+              <strong>💡 Инфо:</strong> Шифрование происходит полностью в вашем браузере. Пароль и текст никогда не покидают устройство.
+            </div>
+          </section>
+
+          <button id="encryptSubmitBtn" class="liquid-cta" type="submit">
+            <span id="encryptBtnInner" style="display:inline-flex; align-items:center; gap:8px;">
+              🔒 <span data-i18n="btnEncrypt">Зашифровать</span>
+            </span>
+          </button>
+        </form>
+
+        <!-- Результат шифрования -->
+        <section id="encryptResultCard" class="liquid-glass glass-card result-card" data-glass aria-live="polite">
+          <div class="card-head">
+            <span class="card-title" data-i18n="cipherResultLabel">Результат (Base64URL)</span>
+            <span class="badge-chip mono">AES-256-GCM</span>
+          </div>
+
+          <div class="glass-well">
+            <div id="ciphertext" class="result-box is-cipher"></div>
+          </div>
+
+          <div id="encryptStats" class="stat-group">
+            <div class="stat-item">
+              <div class="stat-value mono" id="statPlainSize">0</div>
+              <div class="stat-label" data-i18n="statPlainBytes">Байт текста</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value mono" id="statCipherSize">0</div>
+              <div class="stat-label" data-i18n="statCipherBytes">Байт шифра</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value mono" id="statTime">0ms</div>
+              <div class="stat-label" data-i18n="statTime">Время</div>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button id="copyCipherBtn" class="action-glass-btn" type="button">
+              📋 <span id="copyCipherLabel" data-i18n="btnCopy">Скопировать</span>
+            </button>
+            <button id="shareNativeBtn" class="action-glass-btn" type="button">
+              ↗️ <span data-i18n="btnShare">Поделиться</span>
+            </button>
+            <button id="shareTgBtn" class="action-glass-btn full" type="button">
+              ✈️ <span data-i18n="btnShareTg">Отправить в Telegram</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ВКЛАДКА 2: ДЕШИФРОВАНИЕ -->
+      <div id="panel-decrypt" class="tab-panel">
+        <form id="decryptForm" style="display:flex; flex-direction:column; gap:13px;">
+          <section class="liquid-glass glass-card" data-glass>
+            <div class="card-head">
+              <span class="card-title" data-i18n="cipherInputLabel">Шифр (Base64URL)</span>
+              <span id="cipherInputBadge" class="badge-chip mono">0 B</span>
+            </div>
+
+            <div class="glass-well">
+              <textarea id="cipherInput" class="cipher-textarea" data-i18n-ph="cipherPh" placeholder="Вставьте зашифрованный текст сюда..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+            </div>
+
+            <div class="well-actions">
+              <div class="mini-chip-group">
+                <button id="pasteCipherBtn" class="mini-glass-btn" type="button" data-i18n="btnPaste">Вставить</button>
+                <button id="clearCipherBtn" class="mini-glass-btn" type="button" data-i18n="btnClear">Очистить</button>
+              </div>
+              <span class="mono" style="font-size:11px; color:var(--text-muted)">Base64URL</span>
+            </div>
+          </section>
+
+          <section class="liquid-glass glass-card" data-glass>
+            <div class="card-head">
+              <span class="card-title" data-i18n="passLabel">Пароль</span>
+            </div>
+
+            <div class="glass-well key-row">
+              <input id="passwordDecrypt" class="key-input" type="password" data-i18n-ph="passDecPh" placeholder="Введите пароль шифрования..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button id="togglePassDecBtn" class="icon-btn-inline" type="button" aria-label="Show password">
+                <svg class="eye-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="note-box warn" data-i18n-html="decryptWarn">
+              <strong>⚠️ Важно:</strong> Расшифровывайте только данные из доверенного источника. При изменении хотя бы 1 бита шифра или неверном пароле проверка GCM отклонит текст.
+            </div>
+          </section>
+
+          <button id="decryptSubmitBtn" class="liquid-cta" type="submit">
+            <span id="decryptBtnInner" style="display:inline-flex; align-items:center; gap:8px;">
+              🔓 <span data-i18n="btnDecrypt">Расшифровать</span>
+            </span>
+          </button>
+        </form>
+
+        <!-- Результат дешифрования -->
+        <section id="decryptResultCard" class="liquid-glass glass-card result-card" data-glass aria-live="polite">
+          <div class="card-head">
+            <span class="card-title" data-i18n="decryptedLabel">Расшифрованный текст (UTF-8)</span>
+            <span class="badge-chip mono" style="color:var(--accent)">GCM OK</span>
+          </div>
+
+          <div class="glass-well">
+            <div id="plaintextResult" class="result-box"></div>
+          </div>
+
+          <div id="decryptStats" class="stat-group cols-2">
+            <div class="stat-item">
+              <div class="stat-value mono" id="statDecryptedSize">0</div>
+              <div class="stat-label" data-i18n="statPlainBytes">Байт текста</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value mono" id="statDecryptTime">0ms</div>
+              <div class="stat-label" data-i18n="statTime">Время</div>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button id="copyPlainBtn" class="action-glass-btn" type="button">
+              📋 <span id="copyPlainLabel" data-i18n="btnCopy">Скопировать</span>
+            </button>
+            <button id="sharePlainBtn" class="action-glass-btn" type="button">
+              ↗️ <span data-i18n="btnShare">Поделиться</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ВКЛАДКА 3: СПРАВКА / ABOUT & NOTES -->
+      <div id="panel-about" class="tab-panel">
+        <section class="liquid-glass glass-card about-card" data-glass>
+          <h3 data-i18n="aboutCompTitle">🔐 Основные компоненты</h3>
+          <div class="note-box" data-i18n-html="aboutPbkdf2"><strong>PBKDF2 Key Derivation:</strong> Преобразует пароль в криптоключ через 100 000 итераций HMAC-SHA256 с уникальной случайной солью 32 байта.</div>
+          <div class="note-box" data-i18n-html="aboutAes"><strong>AES-256-GCM:</strong> Индустриальный стандарт шифрования с аутентификацией. Гарантирует секретность и моментально выявляет подмену данных.</div>
+          <div class="note-box" data-i18n-html="aboutIv"><strong>Случайный IV:</strong> 12 криптостойких байт для каждого шифрования — одинаковый текст всегда даёт разный шифр.</div>
+          <div class="note-box" data-i18n-html="aboutB64"><strong>Base64URL:</strong> Безопасный текстовый формат без символов <code>+</code> и <code>/</code> для передачи в мессенджерах.</div>
+        </section>
+
+        <section class="liquid-glass glass-card about-card" data-glass>
+          <h3 data-i18n="aboutTechTitle">🛠️ Технические параметры</h3>
+          <div class="code-block">[32-byte salt] + [12-byte IV] + [ciphertext] + [16-byte auth tag]</div>
+          <ul class="about-list" data-i18n-html="aboutTechList">
+            <li>KDF: PBKDF2-HMAC-SHA256 (100 000 итераций, 256-бит ключ)</li>
+            <li>Шифр: AES-256-GCM (IV 12 байт, тег подлинности 128 бит)</li>
+            <li>Совместимость: Safari 11+, Chrome 37+, Firefox 34+, Edge 79+</li>
+          </ul>
+          <button id="fillSampleBtn" class="action-glass-btn full" type="button" data-i18n="btnLoadSample">🧪 Заполнить тестовый пример</button>
+        </section>
+
+        <section class="liquid-glass glass-card about-card" data-glass>
+          <h3 data-i18n="aboutWarnTitle">⚠️ Предупреждения безопасности</h3>
+          <div class="note-box warn" data-i18n-html="aboutWarn1"><strong>Только на устройстве:</strong> Данные не отправляются на сервер. Для максимальной защиты открывайте сайт только по HTTPS.</div>
+          <div class="note-box warn" data-i18n-html="aboutWarn2"><strong>Надёжность пароля:</strong> Используйте 12+ символов с разными регистрами, цифрами и знаками. Потерянный пароль восстановить невозможно.</div>
+        </section>
+      </div>
+
+      <!-- Подвал -->
+      <footer class="app-footer">
+        <div data-i18n="footerMain">🔐 AES-256-GCM Encryption Vault · Всё локально · HTTPS</div>
+        <div>
+          <a class="dev-link" href="https://t.me/+r2vicqSLGqo5MTBi" target="_blank" rel="noopener noreferrer" data-i18n="footerDev">👨‍💻 Разработчик (Telegram)</a>
         </div>
+      </footer>
+
     </div>
+  </main>
 
-    <footer>
-        <div style="display: flex; justify-content: center; align-items: center; gap: var(--space-16); flex-wrap: wrap; margin-bottom: var(--space-12);">
-            <span>🔐 AES-256-GCM Encryption Vault</span>
-            <span style="color: var(--color-border);">|</span>
-            <span>No data sent to servers</span>
-            <span style="color: var(--color-border);">|</span>
-            <span>Use HTTPS only</span>
-            <span style="color: var(--color-border);">|</span>
-            <span>All operations client-side</span>
-            <span style="color: var(--color-border);">|</span>
-            <a href="https://t.me/+r2vicqSLGqo5MTBi" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); text-decoration: none; font-weight: 600; transition: all var(--duration-normal) var(--ease-standard);" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">👨‍💻 Developer</a>
+  <!-- Модальное окно НАСТРОЙКИ (Язык / Тема / Автоочистка) -->
+  <div id="settingsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="liquid-glass bottom-sheet" data-glass>
+      <div class="grabber"></div>
+      <h2 id="settingsTitle" class="sheet-title" data-i18n="settingsTitle">Настройки</h2>
+
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="setLangLabel">Язык интерфейса / Language</span>
+        <div class="seg-row cols-2">
+          <button class="seg-opt" data-lang="ru" type="button">Русский</button>
+          <button class="seg-opt" data-lang="en" type="button">English</button>
         </div>
-    </footer>
+      </div>
 
-    <script>
-        /**
-         * ╔════════════════════════════════════════════════════════════════════════════════╗
-         * ║                    AES-256-GCM ENCRYPTION VAULT                                ║
-         * ║                   Client-Side Encryption Application                           ║
-         * ║                                                                                ║
-         * ║  README FOR DEVELOPERS:                                                       ║
-         * ║  ─────────────────────────────────────────────────────────────────────────    ║
-         * ║                                                                                ║
-         * ║  ALGORITHM DESCRIPTION:                                                       ║
-         * ║  This application implements secure client-side encryption using:             ║
-         * ║                                                                                ║
-         * ║  1. PBKDF2-SHA256: Password-Based Key Derivation                              ║
-         * ║     - Transforms passwords into 256-bit cryptographic keys                    ║
-         * ║     - 100,000 iterations resist brute-force attacks                           ║
-         * ║     - Unique 32-byte salt per encryption                                      ║
-         * ║                                                                                ║
-         * ║  2. AES-256-GCM: Advanced Encryption Standard                                 ║
-         * ║     - Provides both confidentiality and authenticity                          ║
-         * ║     - 256-bit key, 12-byte IV (nonce)                                         ║
-         * ║     - Detects tampering via 16-byte authentication tag                        ║
-         * ║                                                                                ║
-         * ║  3. Base64URL Encoding: Safe Text Representation                              ║
-         * ║     - URL-safe alphabet (no + / characters)                                   ║
-         * ║     - Preserves all binary data in text form                                  ║
-         * ║                                                                                ║
-         * ║  CIPHER FORMAT:                                                               ║
-         * ║  [32-byte salt] + [12-byte IV] + [encrypted data] + [16-byte auth tag]       ║
-         * ║  All components stored in single Base64URL string for easy transport.         ║
-         * ║                                                                                ║
-         * ║  SECURITY WARNINGS:                                                           ║
-         * ║  ⚠️  This is client-side JavaScript encryption. While implementation is       ║
-         * ║      correct, JavaScript in browsers can be vulnerable to:                   ║
-         * ║      - XSS (Cross-Site Scripting) attacks                                    ║
-         * ║      - Keyloggers and malware on infected devices                             ║
-         * ║      - Man-in-the-middle attacks over HTTP (use HTTPS only!)                  ║
-         * ║                                                                                ║
-         * ║  USE CASES:                                                                   ║
-         * ║  ✓ Sensitive notes (passwords, API keys)                                      ║
-         * ║  ✓ Personal documents (medical, financial records)                            ║
-         * ║  ✓ Educational/demonstration purposes                                         ║
-         * ║  ✗ DO NOT USE for: bank credentials, SSN/passport numbers (use secure        ║
-         * ║    password managers and official banking apps instead)                       ║
-         * ║                                                                                ║
-         * ║  NO EXTERNAL DEPENDENCIES: All algorithms implemented from scratch.           ║
-         * ║  Uses native Web Crypto API (available in all modern browsers).               ║
-         * ║                                                                                ║
-         * ╚════════════════════════════════════════════════════════════════════════════════╝
-         */
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="setThemeLabel">Оформление</span>
+        <div class="seg-row cols-3">
+          <button class="seg-opt" data-theme-choice="auto" type="button" data-i18n="themeAuto">Авто</button>
+          <button class="seg-opt" data-theme-choice="dark" type="button" data-i18n="themeDark">Тёмная</button>
+          <button class="seg-opt" data-theme-choice="light" type="button" data-i18n="themeLight">Светлая</button>
+        </div>
+      </div>
 
-        // ============================================================================
-        // UTILITY FUNCTIONS - Random number generation, encoding/decoding
-        // ============================================================================
+      <div class="switch-row">
+        <div class="switch-info">
+          <strong data-i18n="setAutoClearTitle">Автоочистка ввода (3 сек)</strong>
+          <span data-i18n="setAutoClearSub">Очищает исходное поле после шифрования</span>
+        </div>
+        <button id="autoClearSwitch" class="ios-switch on" type="button" role="switch" aria-checked="true"></button>
+      </div>
 
-        /**
-         * Generates cryptographically secure random bytes using Web Crypto API.
-         * Essential for unique salts and IVs - ensures security of each encryption.
-         * 
-         * @param {number} length - Number of random bytes to generate (e.g., 32 for salt)
-         * @returns {Uint8Array} Array of random bytes
-         * 
-         * Why this matters: If random bytes were predictable, an attacker could
-         * predict salts/IVs and precompute attacks. Web Crypto guarantees OS-level randomness.
-         */
-        function generateRandomBytes(length) {
-            return crypto.getRandomValues(new Uint8Array(length));
+      <button id="closeSettingsBtn" class="action-glass-btn full" type="button" data-i18n="btnDone">Готово</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно УСТАНОВКА НА IPHONE -->
+  <div id="installSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="liquid-glass bottom-sheet" data-glass>
+      <div class="grabber"></div>
+      <h2 id="installTitle" class="sheet-title" data-i18n="installTitle">Установить на iPhone</h2>
+      <p class="sheet-sub" data-i18n="installSub">Откроется на весь экран без адресной строки и системных значков Safari</p>
+
+      <div id="fileWarn" class="note-box warn" style="display:none" data-i18n-html="installFileWarn">
+        Файл открыт локально. Чтобы Safari показал «На экран «Домой», разместите файл по ссылке <strong>https://</strong>.
+      </div>
+
+      <div class="step-item">
+        <div class="step-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/><path d="m7 8 5-5 5 5"/>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+        </div>
+        <div data-i18n-html="step1">1. Нажмите <strong>«Поделиться»</strong> на нижней панели Safari.</div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <path d="M12 8v8M8 12h8"/>
+          </svg>
+        </div>
+        <div data-i18n-html="step2">2. Выберите <strong>«На экран «Домой»</strong>.</div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+        <div data-i18n-html="step3">3. Нажмите <strong>«Добавить»</strong> — иконка появится на рабочем столе без значков браузера.</div>
+      </div>
+
+      <button id="closeInstallBtn" class="action-glass-btn full" type="button" data-i18n="btnClose">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ==========================================================
+         1. ПЕРЕВОДЫ (RU / EN) И НАСТРОЙКИ
+         ========================================================== */
+      const I18N = {
+        ru: {
+          appTitle: 'AES-256-GCM Vault',
+          appSubtitle: 'PBKDF2 + AES-256-GCM · Оффлайн',
+          btnInstall: 'На экран',
+          tabEncrypt: 'Шифрование',
+          tabDecrypt: 'Дешифрование',
+          tabAbout: 'Справка',
+          plainLabel: 'Исходный текст (UTF-8)',
+          plainPh: 'Введите текст для шифрования...',
+          btnPaste: 'Вставить',
+          btnClear: 'Очистить',
+          passLabel: 'Пароль',
+          passPh: 'Введите надёжный пароль...',
+          passDecPh: 'Введите пароль шифрования...',
+          passNone: 'Не задан',
+          passWeak: 'Слабый',
+          passMid: 'Средний',
+          passStrong: 'Надёжный',
+          encryptInfo: '<strong>💡 Инфо:</strong> Шифрование происходит полностью в вашем браузере. Пароль и текст никогда не покидают устройство.',
+          btnEncrypt: 'Зашифровать',
+          btnProcessing: 'Обработка...',
+          cipherResultLabel: 'Результат (Base64URL)',
+          statPlainBytes: 'Байт текста',
+          statCipherBytes: 'Байт шифра',
+          statTime: 'Время',
+          btnCopy: 'Скопировать',
+          btnCopied: 'Скопировано',
+          btnShare: 'Поделиться',
+          btnShareTg: 'Отправить в Telegram',
+          cipherInputLabel: 'Шифр (Base64URL)',
+          cipherPh: 'Вставьте зашифрованный текст сюда...',
+          decryptWarn: '<strong>⚠️ Важно:</strong> Расшифровывайте только данные из доверенного источника. При изменении хотя бы 1 бита или неверном пароле проверка GCM отклонит текст.',
+          btnDecrypt: 'Расшифровать',
+          decryptedLabel: 'Расшифрованный текст (UTF-8)',
+          aboutCompTitle: '🔐 Основные компоненты',
+          aboutPbkdf2: '<strong>PBKDF2 Key Derivation:</strong> Преобразует пароль в 256-битный ключ через 100 000 итераций HMAC-SHA256 с уникальной случайной солью 32 байта.',
+          aboutAes: '<strong>AES-256-GCM:</strong> Индустриальный стандарт шифрования с аутентификацией. Гарантирует секретность и выявляет подмену данных.',
+          aboutIv: '<strong>Случайный IV:</strong> 12 криптостойких байт для каждого шифрования — одинаковый текст всегда даёт разный шифр.',
+          aboutB64: '<strong>Base64URL:</strong> Безопасный текстовый формат без символов <code>+</code> и <code>/</code> для передачи в мессенджерах.',
+          aboutTechTitle: '🛠️ Технические параметры',
+          aboutTechList: '<li>KDF: PBKDF2-HMAC-SHA256 (100 000 итераций, 256-бит ключ)</li><li>Шифр: AES-256-GCM (IV 12 байт, тег подлинности 128 бит)</li><li>Совместимость: Safari 11+, Chrome 37+, Firefox 34+, Edge 79+</li>',
+          btnLoadSample: '🧪 Заполнить тестовый пример',
+          aboutWarnTitle: '⚠️ Предупреждения безопасности',
+          aboutWarn1: '<strong>Только на устройстве:</strong> Данные не отправляются на сервер. Для максимальной защиты открывайте сайт по HTTPS.',
+          aboutWarn2: '<strong>Надёжность пароля:</strong> Используйте 12+ символов с разными регистрами, цифрами и знаками. Потерянный пароль восстановить невозможно.',
+          footerMain: '🔐 AES-256-GCM Encryption Vault · Всё локально · HTTPS',
+          footerDev: '👨‍💻 Разработчик (Telegram)',
+          settingsTitle: 'Настройки',
+          setLangLabel: 'Язык интерфейса / Language',
+          setThemeLabel: 'Оформление',
+          themeAuto: 'Авто',
+          themeDark: 'Тёмная',
+          themeLight: 'Светлая',
+          setAutoClearTitle: 'Автоочистка ввода (3 сек)',
+          setAutoClearSub: 'Очищает исходное поле после операции',
+          btnDone: 'Готово',
+          installTitle: 'Установить на iPhone',
+          installSub: 'Откроется на весь экран без адресной строки и системных значков Safari',
+          installFileWarn: 'Файл открыт локально. Чтобы Safari показал «На экран «Домой», разместите файл по ссылке <strong>https://</strong>.',
+          step1: '1. Нажмите <strong>«Поделиться»</strong> на нижней панели Safari.',
+          step2: '2. Выберите <strong>«На экран «Домой»</strong>.',
+          step3: '3. Нажмите <strong>«Добавить»</strong> — иконка появится на рабочем столе без значков браузера.',
+          btnClose: 'Закрыть',
+          msgEnterText: 'Введите текст для шифрования',
+          msgEnterPass: 'Введите пароль',
+          msgEnterCipher: 'Вставьте зашифрованный текст',
+          msgEncOk: 'Зашифровано за {t} мс',
+          msgDecOk: 'Расшифровано за {t} мс',
+          msgClearedSec: 'Исходное поле очищено для безопасности',
+          msgCopied: 'Скопировано в буфер обмена',
+          msgCopyFail: 'Выделите текст вручную',
+          msgPasted: 'Вставлено из буфера',
+          msgPasteManual: 'Нажмите «Вставить» в поле ввода',
+          msgPassGen: 'Создан надёжный пароль',
+          msgSampleLoaded: 'Тестовый пример загружен',
+          msgDecFail: 'Неверный пароль или повреждённый шифр',
+          msgShortCipher: 'Шифр слишком короткий или повреждён',
+          msgBadB64: 'Некорректный формат Base64URL',
+          msgNoWebCrypto: 'Требуется HTTPS для Web Crypto API'
+        },
+        en: {
+          appTitle: 'AES-256-GCM Vault',
+          appSubtitle: 'PBKDF2 + AES-256-GCM · Offline',
+          btnInstall: 'Install',
+          tabEncrypt: 'Encrypt',
+          tabDecrypt: 'Decrypt',
+          tabAbout: 'About',
+          plainLabel: 'Plain Text (UTF-8)',
+          plainPh: 'Enter text to encrypt...',
+          btnPaste: 'Paste',
+          btnClear: 'Clear',
+          passLabel: 'Password',
+          passPh: 'Enter a strong password...',
+          passDecPh: 'Enter the password used to encrypt...',
+          passNone: 'Not set',
+          passWeak: 'Weak',
+          passMid: 'Medium',
+          passStrong: 'Strong',
+          encryptInfo: '<strong>💡 Info:</strong> Encryption happens entirely in your browser. Your password and plaintext never leave your device.',
+          btnEncrypt: 'Encrypt',
+          btnProcessing: 'Processing...',
+          cipherResultLabel: 'Cipher (Base64URL)',
+          statPlainBytes: 'Plain bytes',
+          statCipherBytes: 'Cipher bytes',
+          statTime: 'Time',
+          btnCopy: 'Copy',
+          btnCopied: 'Copied!',
+          btnShare: 'Share',
+          btnShareTg: 'Share to Telegram',
+          cipherInputLabel: 'Cipher (Base64URL)',
+          cipherPh: 'Paste encrypted text here...',
+          decryptWarn: '<strong>⚠️ Warning:</strong> Only decrypt data you trust. Verify the source before decryption — any tampering is rejected by GCM.',
+          btnDecrypt: 'Decrypt',
+          decryptedLabel: 'Decrypted Text (UTF-8)',
+          aboutCompTitle: '🔐 Key Components',
+          aboutPbkdf2: '<strong>PBKDF2 Key Derivation:</strong> Transforms your password into a 256-bit key using 100,000 iterations of HMAC-SHA256 with a unique 32-byte random salt.',
+          aboutAes: '<strong>AES-256-GCM:</strong> Industry-standard authenticated encryption ensuring confidentiality and tampering detection.',
+          aboutIv: '<strong>Random IV:</strong> 12 cryptographically random bytes per encryption — identical plaintexts always yield different ciphertexts.',
+          aboutB64: '<strong>Base64URL:</strong> Safe text format without <code>+</code> or <code>/</code> characters for messaging transport.',
+          aboutTechTitle: '🛠️ Technical Details',
+          aboutTechList: '<li>KDF: PBKDF2-HMAC-SHA256 (100,000 iterations, 256-bit key)</li><li>Cipher: AES-256-GCM (12-byte IV, 128-bit auth tag)</li><li>Support: Safari 11+, Chrome 37+, Firefox 34+, Edge 79+</li>',
+          btnLoadSample: '🧪 Load Test Example',
+          aboutWarnTitle: '⚠️ Security Warnings',
+          aboutWarn1: '<strong>Client-Side Only:</strong> No data is sent to any server. Always use HTTPS.',
+          aboutWarn2: '<strong>Password Strength:</strong> Use 12+ characters with mixed case, numbers, and symbols. Lost passwords cannot be recovered.',
+          footerMain: '🔐 AES-256-GCM Encryption Vault · Client-side · HTTPS',
+          footerDev: '👨‍💻 Developer (Telegram)',
+          settingsTitle: 'Settings',
+          setLangLabel: 'Language / Язык',
+          setThemeLabel: 'Appearance',
+          themeAuto: 'Auto',
+          themeDark: 'Dark',
+          themeLight: 'Light',
+          setAutoClearTitle: 'Auto-clear input (3s)',
+          setAutoClearSub: 'Clears input field after encryption/decryption',
+          btnDone: 'Done',
+          installTitle: 'Add to iPhone Home Screen',
+          installSub: 'Runs fullscreen without Safari address bar or browser icons',
+          installFileWarn: 'Opened as a local file. Host via <strong>https://</strong> so Safari enables "Add to Home Screen".',
+          step1: '1. Tap <strong>Share</strong> in the bottom Safari toolbar.',
+          step2: '2. Select <strong>Add to Home Screen</strong>.',
+          step3: '3. Tap <strong>Add</strong> — the app opens fullscreen with zero browser bars.',
+          btnClose: 'Close',
+          msgEnterText: 'Please enter text to encrypt',
+          msgEnterPass: 'Please enter a password',
+          msgEnterCipher: 'Please paste encrypted text',
+          msgEncOk: 'Encryption successful ({t} ms)',
+          msgDecOk: 'Decryption successful ({t} ms)',
+          msgClearedSec: 'Input cleared for security',
+          msgCopied: 'Copied to clipboard',
+          msgCopyFail: 'Copy manually',
+          msgPasted: 'Pasted from clipboard',
+          msgPasteManual: 'Tap Paste inside the text box',
+          msgPassGen: 'Strong password generated',
+          msgSampleLoaded: 'Test sample loaded',
+          msgDecFail: 'Wrong password or corrupted cipher',
+          msgShortCipher: 'Cipher too short or corrupted',
+          msgBadB64: 'Invalid Base64URL format',
+          msgNoWebCrypto: 'HTTPS required for Web Crypto API'
         }
+      };
 
-        /**
-         * Encodes Uint8Array to Base64URL string (RFC 4648).
-         * Removes padding and replaces URL-unsafe characters (+ → -, / → _).
-         * Needed for safe transport/display of binary cipher data.
-         * 
-         * @param {Uint8Array} bytes - Binary data to encode
-         * @returns {string} Base64URL encoded string
-         */
-        function bytesToBase64URL(bytes) {
-            // Step 1: Convert bytes to binary string
-            let binary = '';
-            for (let i = 0; i < bytes.length; i++) {
-                binary += String.fromCharCode(bytes[i]);
-            }
-            
-            // Step 2: Use native btoa() for standard Base64
-            const base64 = btoa(binary);
-            
-            // Step 3: Convert to Base64URL (RFC 4648)
-            // Replace + with -, / with _, and remove padding =
-            return base64
-                .replace(/\+/g, '-')
-                .replace(/\//g, '_')
-                .replace(/=/g, '');
+      const prefs = {
+        lang: localStorage.getItem('aesvault_lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en'),
+        theme: localStorage.getItem('aesvault_theme') || 'auto',
+        autoClear: localStorage.getItem('aesvault_autoclear') !== 'false'
+      };
+
+      /* ==========================================================
+         2. PWA / STANDALONE ДЛЯ IPHONE
+         ========================================================== */
+      const isStandalone =
+        window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      const installBtn = document.getElementById('installBtn');
+      if (isStandalone) installBtn.style.display = 'none';
+
+      if (location.protocol.startsWith('http')) {
+        const iconHref = document.getElementById('apple-icon').href;
+        const manifest = {
+          name: 'AES-256-GCM Encryption Vault',
+          short_name: 'AES-256 Vault',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#101718',
+          theme_color: '#101718',
+          icons: [{ src: iconHref, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      }
+
+      /* ==========================================================
+         3. КРИПТОДВИЖОК (100% совместим с ПК AES-256-GCM Vault)
+            [32-byte salt] + [12-byte IV] + [ciphertext] + [16-byte tag]
+         ========================================================== */
+      const enc = new TextEncoder();
+      const dec = new TextDecoder('utf-8', { fatal: true });
+
+      function bytesToBase64URL(bytes) {
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
         }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+      }
 
-        /**
-         * Decodes Base64URL string back to Uint8Array.
-         * Reverses the URL-safe transformations and adds padding if needed.
-         * 
-         * @param {string} base64url - Base64URL encoded string
-         * @returns {Uint8Array} Decoded binary data
-         * @throws {Error} If decoding fails
-         */
-        function base64URLToBytes(base64url) {
-            try {
-                // Step 1: Restore standard Base64 format
-                const base64 = base64url
-                    .replace(/-/g, '+')
-                    .replace(/_/g, '/');
-                
-                // Step 2: Add padding if needed (Base64 length must be multiple of 4)
-                const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-                
-                // Step 3: Decode using native atob()
-                const binary = atob(padded);
-                
-                // Step 4: Convert to Uint8Array
-                const bytes = new Uint8Array(binary.length);
-                for (let i = 0; i < binary.length; i++) {
-                    bytes[i] = binary.charCodeAt(i);
-                }
-                
-                return bytes;
-            } catch (e) {
-                throw new Error('Invalid Base64URL format: ' + e.message);
-            }
+      function base64URLToBytes(base64url) {
+        try {
+          const clean = base64url.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+          if (!clean || !/^[A-Za-z0-9+/]*$/.test(clean)) throw new Error('BAD_B64');
+          const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+          const binary = atob(padded);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return bytes;
+        } catch (_) {
+          throw new Error('BAD_B64');
         }
+      }
 
-        /**
-         * Converts text string to Uint8Array using UTF-8 encoding.
-         * JavaScript strings are UTF-16 internally, but cryptography needs UTF-8.
-         * TextEncoder handles this conversion correctly.
-         * 
-         * @param {string} text - Text to encode
-         * @returns {Uint8Array} UTF-8 encoded bytes
-         */
-        function stringToBytes(text) {
-            return new TextEncoder().encode(text);
+      async function deriveAesKey(password, salt) {
+        if (!window.crypto || !window.crypto.subtle) throw new Error('NO_WEBCRYPTO');
+        const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits(
+          { name: 'PBKDF2', salt, hash: 'SHA-256', iterations: 100000 },
+          baseKey, 256
+        );
+        return crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+      }
+
+      async function encryptAES256GCM(plaintext, password) {
+        const salt = crypto.getRandomValues(new Uint8Array(32));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(password, salt);
+        const cipherBuf = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv, tagLength: 128 },
+          key,
+          enc.encode(plaintext)
+        );
+        const cipherArr = new Uint8Array(cipherBuf);
+        const combined = new Uint8Array(32 + 12 + cipherArr.length);
+        combined.set(salt, 0);
+        combined.set(iv, 32);
+        combined.set(cipherArr, 44);
+        return bytesToBase64URL(combined);
+      }
+
+      async function decryptAES256GCM(cipherStr, password) {
+        const combined = base64URLToBytes(cipherStr);
+        if (combined.length < 60) throw new Error('SHORT_CIPHER');
+        const salt = combined.subarray(0, 32);
+        const iv = combined.subarray(32, 44);
+        const cipherBytes = combined.subarray(44);
+        const key = await deriveAesKey(password, salt);
+        try {
+          const plainBuf = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv, tagLength: 128 },
+            key,
+            cipherBytes
+          );
+          return dec.decode(new Uint8Array(plainBuf));
+        } catch (_) {
+          throw new Error('DEC_FAIL');
         }
+      }
 
-        /**
-         * Converts Uint8Array back to text string using UTF-8 decoding.
-         * Handles all UTF-8 characters including emoji, CJK, Cyrillic, etc.
-         * 
-         * @param {Uint8Array} bytes - UTF-8 encoded bytes
-         * @returns {string} Decoded text
-         * @throws {Error} If bytes are not valid UTF-8
-         */
-        function bytesToString(bytes) {
-            try {
-                return new TextDecoder('utf-8').decode(bytes);
-            } catch (e) {
-                throw new Error('Invalid UTF-8 in decrypted data: ' + e.message);
-            }
-        }
+      /* ==========================================================
+         4. ПРИМЕНЕНИЕ ЯЗЫКА И ТЕМЫ
+         ========================================================== */
+      const rootEl = document.documentElement;
+      const metaTheme = document.getElementById('metaThemeColor');
+      const mqlDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-        // ============================================================================
-        // CRC32 CHECKSUM - Integrity verification (optional, independent of AES)
-        // ============================================================================
+      function applyTheme() {
+        const resolved = prefs.theme === 'auto' ? (mqlDark.matches ? 'dark' : 'light') : prefs.theme;
+        rootEl.setAttribute('data-theme', resolved);
+        metaTheme.setAttribute('content', resolved === 'light' ? '#13343b' : '#101718');
+        document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.themeChoice === prefs.theme);
+        });
+      }
 
-        /**
-         * Computes CRC32 checksum over data.
-         * Detects accidental corruption independent of AES-GCM authentication.
-         * Useful for debugging and additional integrity assurance.
-         * 
-         * Algorithm: Polynomial 0xEDB88320 (reversed form), standard CRC32.
-         * Performance: O(n) - linear in data length.
-         * 
-         * @param {Uint8Array} data - Data to checksum
-         * @returns {number} 32-bit CRC32 value
-         */
-        function computeCRC32(data) {
-            // Precomputed lookup table for fast CRC32 computation
-            // Each value is CRC32(i) for byte i, using polynomial 0xEDB88320
-            const table = new Uint32Array(256);
-            
-            // Initialize lookup table on first call
-            if (table[255] === 0) {
-                for (let n = 0; n < 256; n++) {
-                    let crc = n;
-                    for (let k = 0; k < 8; k++) {
-                        crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
-                    }
-                    table[n] = crc >>> 0; // Ensure unsigned 32-bit
-                }
-            }
-            
-            // Compute CRC32 of data
-            let crc = 0xFFFFFFFF; // Initial value (standard)
-            for (let i = 0; i < data.length; i++) {
-                const byte = data[i];
-                crc = table[(crc ^ byte) & 0xFF] ^ (crc >>> 8);
-            }
-            
-            // Final XOR to complete CRC32
-            return (crc ^ 0xFFFFFFFF) >>> 0; // Ensure unsigned 32-bit
-        }
+      function t(key) {
+        return (I18N[prefs.lang] && I18N[prefs.lang][key]) || I18N.en[key] || key;
+      }
 
-        // ============================================================================
-        // PBKDF2 KEY DERIVATION - Password → Cryptographic Key
-        // ============================================================================
+      function applyLanguage() {
+        rootEl.lang = prefs.lang;
+        document.getElementById('langBadge').textContent = prefs.lang.toUpperCase();
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          el.innerHTML = t(el.dataset.i18nHtml);
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+          el.placeholder = t(el.dataset.i18nPh);
+        });
+        document.querySelectorAll('[data-lang]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === prefs.lang);
+        });
+        updatePassStrength();
+      }
 
-        /**
-         * Derives a cryptographic key from password using PBKDF2-SHA256.
-         * 
-         * PBKDF2 = Password-Based Key Derivation Function version 2
-         * Applies HMAC-SHA256 iteratively to slow down brute-force attacks.
-         * Each iteration takes ~1ms on modern hardware, so 100k iterations ≈ 100ms.
-         * This makes rainbow tables and GPU attacks impractical.
-         * 
-         * @param {string} password - User's password
-         * @param {Uint8Array} salt - Unique salt (32 bytes) to prevent rainbow tables
-         * @param {number} iterations - Number of HMAC iterations (100,000 recommended)
-         * @returns {Promise<CryptoKey>} Derived key for AES-256-GCM encryption
-         * 
-         * Security notes:
-         * - Salt MUST be random and unique per password (stored in cipher)
-         * - Iterations SHOULD increase over time as computers get faster
-         * - 100,000 is current OWASP recommendation (2024)
-         */
-        async function pbkdf2DeriveKey(password, salt, iterations = 100000) {
-            // Step 1: Convert password string to bytes
-            const passwordBytes = stringToBytes(password);
-            
-            // Step 2: Import password as raw key material for PBKDF2
-            const baseKey = await crypto.subtle.importKey(
-                'raw',                          // Password is raw bytes
-                passwordBytes,                  // The password
-                'PBKDF2',                       // Algorithm
-                false,                          // Not extractable
-                ['deriveBits']                  // Usage: derive bits from password
-            );
-            
-            // Step 3: Derive key bits using PBKDF2
-            const derivedBits = await crypto.subtle.deriveBits(
-                {
-                    name: 'PBKDF2',
-                    salt: salt,                 // Unique salt for this password
-                    hash: 'SHA-256',            // HMAC-SHA256 function
-                    iterations: iterations      // 100,000 iterations = ~100ms
-                },
-                baseKey,                        // Password key material
-                256                             // Derive 256 bits (32 bytes)
-            );
-            
-            // Step 4: Import derived bits as AES key for encryption/decryption
-            const key = await crypto.subtle.importKey(
-                'raw',                          // Derived bits are raw key
-                derivedBits,                    // The 256 bits we derived
-                { name: 'AES-GCM' },            // Will be used with AES-GCM
-                false,                          // Not extractable
-                ['encrypt', 'decrypt']          // Can encrypt and decrypt
-            );
-            
-            return key;
-        }
+      mqlDark.addEventListener('change', () => {
+        if (prefs.theme === 'auto') applyTheme();
+      });
 
-        // ============================================================================
-        // AES-256-GCM ENCRYPTION - Secure Authenticated Encryption
-        // ============================================================================
+      /* ==========================================================
+         5. УПРАВЛЕНИЕ UI, ВКЛАДКАМИ И НАСТРОЙКАМИ
+         ========================================================== */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        toastEl.textContent = msg;
+        toastEl.classList.toggle('error', isError);
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
 
-        /**
-         * Encrypts plaintext using AES-256-GCM.
-         * 
-         * AES-GCM = Advanced Encryption Standard in Galois/Counter Mode
-         * Provides:
-         * - Confidentiality: Plaintext unreadable without key
-         * - Authenticity: Detects any tampering with ciphertext
-         * 
-         * Complete process:
-         * 1. Generate random 32-byte salt (for PBKDF2)
-         * 2. Generate random 12-byte IV/nonce (for AES-GCM)
-         * 3. Derive 256-bit key from password using PBKDF2-SHA256
-         * 4. Encrypt plaintext with AES-256-GCM (produces auth tag)
-         * 5. Combine: salt + IV + ciphertext + auth tag
-         * 6. Encode as Base64URL for text transport
-         * 
-         * @param {string} plaintext - Text to encrypt (any UTF-8)
-         * @param {string} password - User's password (any length/characters)
-         * @returns {Promise<string>} Base64URL cipher containing salt, IV, encrypted data, auth tag
-         * @throws {Error} If encryption fails (low on memory, etc.)
-         */
-        async function encryptAES256GCM(plaintext, password) {
-            try {
-                // Step 1: Generate cryptographically secure random salt
-                // 32 bytes = 256 bits, provides strength against rainbow tables
-                const salt = generateRandomBytes(32);
-                
-                // Step 2: Generate cryptographically secure random IV (nonce)
-                // 12 bytes is standard for GCM mode
-                // IV MUST be unique per key (satisfied by random salt per password)
-                const iv = generateRandomBytes(12);
-                
-                // Step 3: Derive AES key from password using PBKDF2
-                const key = await pbkdf2DeriveKey(password, salt, 100000);
-                
-                // Step 4: Convert plaintext to UTF-8 bytes
-                const plaintextBytes = stringToBytes(plaintext);
-                
-                // Step 5: Encrypt using AES-256-GCM
-                // This produces ciphertext + 16-byte authentication tag (appended)
-                const cipherBytes = await crypto.subtle.encrypt(
-                    {
-                        name: 'AES-GCM',
-                        iv: iv,                 // 12-byte nonce
-                        tagLength: 128          // 16-byte authentication tag
-                    },
-                    key,                        // 256-bit AES key
-                    plaintextBytes              // Plaintext to encrypt
-                );
-                
-                // Step 6: Combine salt + IV + ciphertext + auth tag into single buffer
-                const combined = new Uint8Array(
-                    salt.length + iv.length + cipherBytes.byteLength
-                );
-                combined.set(salt, 0);                          // Bytes 0-31: salt
-                combined.set(iv, salt.length);                  // Bytes 32-43: IV
-                combined.set(
-                    new Uint8Array(cipherBytes),                // Bytes 44+: ciphertext + tag
-                    salt.length + iv.length
-                );
-                
-                // Step 7: Encode as Base64URL for safe text transport
-                const cipher = bytesToBase64URL(combined);
-                
-                return cipher;
-            } catch (error) {
-                throw new Error('Encryption failed: ' + error.message);
-            }
-        }
+      const tabsThumb = document.getElementById('tabsThumb');
+      let currentTabIdx = 0;
 
-        /**
-         * Decrypts AES-256-GCM ciphertext using password.
-         * 
-         * Reverse process of encryption:
-         * 1. Decode Base64URL to binary
-         * 2. Extract salt (first 32 bytes)
-         * 3. Extract IV (next 12 bytes)
-         * 4. Extract ciphertext + auth tag (remaining bytes)
-         * 5. Derive same key from password + salt using PBKDF2
-         * 6. Decrypt with AES-GCM (verifies auth tag)
-         * 7. Decode UTF-8 to text
-         * 
-         * @param {string} cipher - Base64URL cipher from encryption
-         * @param {string} password - Original password
-         * @returns {Promise<string>} Decrypted plaintext
-         * @throws {Error} If cipher is invalid, password wrong, or tampering detected
-         */
-        async function decryptAES256GCM(cipher, password) {
-            try {
-                // Step 1: Decode Base64URL cipher to binary
-                const combined = base64URLToBytes(cipher);
-                
-                // Validate minimum size: 32 (salt) + 12 (IV) + 1 (min ciphertext) + 16 (tag) = 61
-                if (combined.length < 61) {
-                    throw new Error('Cipher too short - possibly corrupted');
-                }
-                
-                // Step 2: Extract salt (first 32 bytes)
-                const salt = combined.slice(0, 32);
-                
-                // Step 3: Extract IV (next 12 bytes)
-                const iv = combined.slice(32, 44);
-                
-                // Step 4: Extract ciphertext + auth tag (remaining bytes)
-                const cipherBytes = combined.slice(44);
-                
-                // Step 5: Derive same key from password + salt using PBKDF2
-                // Must use same iterations (100,000) as encryption
-                const key = await pbkdf2DeriveKey(password, salt, 100000);
-                
-                // Step 6: Decrypt using AES-256-GCM
-                // Auth tag is verified automatically. If tampering detected, throws error.
-                const plaintextBytes = await crypto.subtle.decrypt(
-                    {
-                        name: 'AES-GCM',
-                        iv: iv,                 // Extract IV from cipher
-                        tagLength: 128          // 16-byte tag verified during decryption
-                    },
-                    key,                        // Derived from password + salt
-                    cipherBytes                 // Ciphertext + auth tag
-                );
-                
-                // Step 7: Convert UTF-8 bytes back to text
-                const plaintext = bytesToString(new Uint8Array(plaintextBytes));
-                
-                return plaintext;
-            } catch (error) {
-                // Distinguish between wrong password and other errors
-                if (error.name === 'OperationError' || error.message.includes('decrypt')) {
-                    throw new Error('Decryption failed - wrong password or corrupted cipher');
-                }
-                throw new Error('Decryption error: ' + error.message);
-            }
-        }
-
-        // ============================================================================
-        // UI MANAGEMENT - Tabs, alerts, button states
-        // ============================================================================
-
-        /**
-         * Displays alert message to user.
-         * Automatically hides after 5 seconds unless dismissed.
-         * 
-         * @param {string} message - Message to display
-         * @param {string} type - Alert type: 'success', 'error', or 'warning'
-         */
-        function showAlert(message, type = 'success') {
-            const alertEl = document.getElementById('alert');
-            alertEl.className = `alert alert--${type} active`;
-            alertEl.textContent = message;
-            
-            // Auto-dismiss after 5 seconds
-            setTimeout(() => {
-                alertEl.classList.remove('active');
-            }, 5000);
-        }
-
-        /**
-         * Enables/disables button and shows loading spinner.
-         * Provides user feedback during long-running operations.
-         * 
-         * @param {HTMLElement} btn - Button element
-         * @param {boolean} isLoading - true to show spinner, false to restore normal state
-         */
-        function setButtonLoading(btn, isLoading) {
-            if (isLoading) {
-                btn.disabled = true;
-                btn.innerHTML = '<span class="loading"></span> Processing...';
-            } else {
-                btn.disabled = false;
-                btn.innerHTML = btn.dataset.originalText || 'Encrypt';
-            }
-        }
-
-        /**
-         * Switches active tab in UI.
-         * Hides all tabs, shows selected one.
-         * 
-         * @param {string} tabName - Tab ID to activate
-         */
-        function switchTab(tabName) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Deactivate all buttons
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            
-            // Show selected tab
-            const tab = document.getElementById(tabName);
-            if (tab) {
-                tab.classList.add('active');
-            }
-            
-            // Activate corresponding button
-            const btn = document.querySelector(`[data-tab="${tabName}"]`);
-            if (btn) {
-                btn.classList.add('active');
-            }
-        }
-
-        /**
-         * Copies text to clipboard and shows feedback.
-         * Updates button text to show "Copied!" temporarily.
-         * 
-         * @param {string} text - Text to copy
-         * @param {HTMLElement} btn - Button that triggered copy
-         */
-        function copyToClipboard(text, btn) {
-            navigator.clipboard.writeText(text).then(() => {
-                btn.classList.add('copied');
-                setTimeout(() => {
-                    btn.classList.remove('copied');
-                }, 2000);
-            }).catch(() => {
-                showAlert('Failed to copy to clipboard', 'error');
-            });
-        }
-
-        // ============================================================================
-        // EVENT HANDLERS - Form submission and button clicks
-        // ============================================================================
-
-        /**
-         * Handles encryption form submission.
-         * Validates inputs, encrypts plaintext, displays results.
-         * Measures and displays encryption time and data sizes.
-         */
-        document.getElementById('encryptForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const plaintext = document.getElementById('plaintext').value;
-            const password = document.getElementById('password').value;
-            const encryptBtn = document.getElementById('encryptBtn');
-            
-            // Validation
-            if (!plaintext.trim()) {
-                showAlert('Please enter text to encrypt', 'warning');
-                return;
-            }
-            if (!password) {
-                showAlert('Please enter a password', 'warning');
-                return;
-            }
-            
-            // Store original button text and show loading state
-            encryptBtn.dataset.originalText = encryptBtn.innerHTML;
-            setButtonLoading(encryptBtn, true);
-            
-            try {
-                // Measure encryption time
-                const startTime = performance.now();
-                const cipher = await encryptAES256GCM(plaintext, password);
-                const endTime = performance.now();
-                const encryptTime = (endTime - startTime).toFixed(2);
-                
-                // Display results
-                document.getElementById('ciphertext').value = cipher;
-                
-                // Update statistics
-                const plainBytes = stringToBytes(plaintext).length;
-                const cipherBytes = base64URLToBytes(cipher).length;
-                
-                document.getElementById('statPainSize').textContent = plainBytes;
-                document.getElementById('statCipherSize').textContent = cipherBytes;
-                document.getElementById('statTime').textContent = encryptTime + 'ms';
-                document.getElementById('encryptStats').style.display = 'grid';
-                
-                // Show share button
-                document.getElementById('shareBtn').style.display = 'inline-flex';
-                
-                // Clear plaintext after 3 seconds
-                setTimeout(() => {
-                    document.getElementById('plaintext').value = '';
-                    showAlert('Input cleared for security', 'success');
-                }, 3000);
-                
-                showAlert(`✓ Encryption successful (${encryptTime}ms)`, 'success');
-            } catch (error) {
-                showAlert('Encryption error: ' + error.message, 'error');
-                console.error('Encryption error:', error);
-            } finally {
-                setButtonLoading(encryptBtn, false);
-                encryptBtn.innerHTML = encryptBtn.dataset.originalText;
-            }
+      function switchTab(tabName, idx) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.dataset.tab === tabName;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === `panel-${tabName}`);
         });
 
-        /**
-         * Handles decryption form submission.
-         * Validates cipher format, decrypts with password, displays plaintext.
-         * Handles decryption errors (wrong password, corrupted cipher).
-         */
-        document.getElementById('decryptForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const cipher = document.getElementById('cipherInput').value;
-            const password = document.getElementById('passwordDecrypt').value;
-            const decryptBtn = document.getElementById('decryptBtn');
-            
-            // Validation
-            if (!cipher.trim()) {
-                showAlert('Please paste encrypted text', 'warning');
-                return;
-            }
-            if (!password) {
-                showAlert('Please enter the password', 'warning');
-                return;
-            }
-            
-            // Store original button text and show loading state
-            decryptBtn.dataset.originalText = decryptBtn.innerHTML;
-            setButtonLoading(decryptBtn, true);
-            
-            try {
-                // Measure decryption time
-                const startTime = performance.now();
-                const plaintext = await decryptAES256GCM(cipher, password);
-                const endTime = performance.now();
-                const decryptTime = (endTime - startTime).toFixed(2);
-                
-                // Display results
-                document.getElementById('plaintextResult').value = plaintext;
-                
-                // Update statistics
-                const decryptedBytes = stringToBytes(plaintext).length;
-                document.getElementById('statDecryptedSize').textContent = decryptedBytes;
-                document.getElementById('statDecryptTime').textContent = decryptTime + 'ms';
-                document.getElementById('decryptStats').style.display = 'grid';
-                
-                // Clear cipher input after 3 seconds
-                setTimeout(() => {
-                    document.getElementById('cipherInput').value = '';
-                    showAlert('Encrypted input cleared for security', 'success');
-                }, 3000);
-                
-                showAlert(`✓ Decryption successful (${decryptTime}ms)`, 'success');
-            } catch (error) {
-                showAlert('Decryption failed: ' + error.message, 'error');
-                console.error('Decryption error:', error);
-            } finally {
-                setButtonLoading(decryptBtn, false);
-                decryptBtn.innerHTML = decryptBtn.dataset.originalText;
-            }
-        });
-
-        /**
-         * Show/hide password toggles for better UX.
-         * Users can reveal password to verify correct typing.
-         */
-        document.getElementById('showPassword').addEventListener('change', (e) => {
-            const input = document.getElementById('password');
-            input.type = e.target.checked ? 'text' : 'password';
-        });
-
-        document.getElementById('showPasswordDecrypt').addEventListener('change', (e) => {
-            const input = document.getElementById('passwordDecrypt');
-            input.type = e.target.checked ? 'text' : 'password';
-        });
-
-        /**
-         * Tab navigation click handlers.
-         * Switch between Encrypt, Decrypt, and About tabs.
-         */
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tabName = btn.getAttribute('data-tab');
-                switchTab(tabName);
-            });
-        });
-
-        /**
-         * Copy button handlers.
-         * Allow users to quickly copy encrypted/decrypted results.
-         */
-        document.getElementById('copyCipherBtn').addEventListener('click', () => {
-            const cipher = document.getElementById('ciphertext').value;
-            if (cipher) {
-                copyToClipboard(cipher, document.getElementById('copyCipherBtn'));
-                showAlert('Ciphertext copied to clipboard', 'success');
-            }
-        });
-
-        document.getElementById('copyPlainBtn').addEventListener('click', () => {
-            const plaintext = document.getElementById('plaintextResult').value;
-            if (plaintext) {
-                copyToClipboard(plaintext, document.getElementById('copyPlainBtn'));
-                showAlert('Plaintext copied to clipboard', 'success');
-            }
-        });
-
-        /**
-         * Share encrypted message to Telegram.
-         * Creates formatted message with code block and vault info.
-         * Generates Telegram share URL with pre-filled text.
-         * 
-         * Format:
-         * 🔒 Encrypted message:
-         * ```
-         * [cipher base64url]
-         * ```
-         * 
-         * Сообщение зашифровано при помощи 🔐 AES-256-GCM Encryption Vault
-         * https://[your-site]
-         */
-        function shareToTelegram() {
-            const cipher = document.getElementById('ciphertext').value;
-            
-            if (!cipher) {
-                showAlert('No encrypted message to share', 'warning');
-                return;
-            }
-            
-            // Create formatted message for Telegram
-            const message = `🔒 Encrypted message:\n\`\`\`\n${cipher}\n\`\`\`\n\nСообщение зашифровано при помощи 🔐 AES-256-GCM Encryption Vault\nhttps://t.me/+r2vicqSLGqo5MTBi`;
-            
-            // Encode for URL
-            const encodedMessage = encodeURIComponent(message);
-            
-            // Open Telegram share URL
-            // This opens Telegram web version with pre-filled message
-            window.open(`https://t.me/share/url?url=&text=${encodedMessage}`, '_blank');
-            
-            showAlert('Opening Telegram...', 'success');
+        if (typeof idx === 'number' && idx !== currentTabIdx) {
+          const midX = ((currentTabIdx + idx) / 2) * 100;
+          tabsThumb.style.setProperty('--thumb-x', `${midX}%`);
+          tabsThumb.classList.add('is-morphing');
+          setTimeout(() => {
+            tabsThumb.style.transform = `translateX(${idx * 100}%)`;
+          }, 20);
+          setTimeout(() => {
+            tabsThumb.classList.remove('is-morphing');
+          }, 210);
+          currentTabIdx = idx;
         }
+      }
 
-        /**
-         * Initialize application on page load.
-         * Show welcome alert with testing instructions.
-         */
-        window.addEventListener('load', () => {
-            showAlert('Welcome! Use test data to explore. See "About & Notes" tab for details.', 'success');
-            
-            // Share button event handler
-            document.getElementById('shareBtn').addEventListener('click', shareToTelegram);
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab, Number(btn.dataset.idx)));
+      });
+
+      const plaintextEl = document.getElementById('plaintext');
+      const passwordEl = document.getElementById('password');
+      const cipherInputEl = document.getElementById('cipherInput');
+      const passwordDecEl = document.getElementById('passwordDecrypt');
+      const plainSizeBadge = document.getElementById('plainSizeBadge');
+      const cipherInputBadge = document.getElementById('cipherInputBadge');
+      const passStrengthBadge = document.getElementById('passStrengthBadge');
+
+      function autoGrow(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(Math.max(el.scrollHeight, 108), 210) + 'px';
+      }
+
+      function updatePlainSize() {
+        plainSizeBadge.textContent = `${enc.encode(plaintextEl.value).length} B`;
+      }
+      function updateCipherInputSize() {
+        cipherInputBadge.textContent = `${cipherInputEl.value.trim().length} ch`;
+      }
+
+      function updatePassStrength() {
+        const v = passwordEl.value;
+        passStrengthBadge.style.color = '';
+        if (!v) {
+          passStrengthBadge.textContent = t('passNone');
+          return;
+        }
+        let s = 0;
+        if (v.length >= 6) s++;
+        if (v.length >= 12) s++;
+        if (/[a-zа-я]/i.test(v) && /\d/.test(v)) s++;
+        if (/[^A-Za-zА-Яа-я0-9]/.test(v)) s++;
+        if (s <= 1) {
+          passStrengthBadge.textContent = t('passWeak');
+          passStrengthBadge.style.color = '#ff5459';
+        } else if (s === 2) {
+          passStrengthBadge.textContent = t('passMid');
+          passStrengthBadge.style.color = '#f59e0b';
+        } else {
+          passStrengthBadge.textContent = t('passStrong');
+          passStrengthBadge.style.color = 'var(--accent)';
+        }
+      }
+
+      plaintextEl.addEventListener('input', () => { autoGrow(plaintextEl); updatePlainSize(); });
+      cipherInputEl.addEventListener('input', () => { autoGrow(cipherInputEl); updateCipherInputSize(); });
+      passwordEl.addEventListener('input', updatePassStrength);
+
+      function wireEye(btnId, inputEl) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', () => {
+          const show = inputEl.type === 'password';
+          inputEl.type = show ? 'text' : 'password';
+          btn.querySelector('.eye-svg').innerHTML = show
+            ? '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>'
+            : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
         });
-    </script>
+      }
+      wireEye('togglePassBtn', passwordEl);
+      wireEye('togglePassDecBtn', passwordDecEl);
+
+      document.getElementById('genPassBtn').addEventListener('click', () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+        const rnd = crypto.getRandomValues(new Uint8Array(16));
+        let p = '';
+        for (let i = 0; i < rnd.length; i++) p += chars[rnd[i] % chars.length];
+        passwordEl.value = p;
+        passwordEl.type = 'text';
+        updatePassStrength();
+        showToast(t('msgPassGen'));
+      });
+
+      async function pasteInto(targetEl, afterFn) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const txt = await navigator.clipboard.readText();
+            if (txt) {
+              targetEl.value = txt;
+              autoGrow(targetEl);
+              afterFn();
+              showToast(t('msgPasted'));
+              return;
+            }
+          }
+        } catch (_) {}
+        targetEl.focus();
+        showToast(t('msgPasteManual'));
+      }
+
+      document.getElementById('pastePlainBtn').addEventListener('click', () => pasteInto(plaintextEl, updatePlainSize));
+      document.getElementById('pasteCipherBtn').addEventListener('click', () => pasteInto(cipherInputEl, updateCipherInputSize));
+      document.getElementById('clearPlainBtn').addEventListener('click', () => {
+        plaintextEl.value = ''; autoGrow(plaintextEl); updatePlainSize();
+      });
+      document.getElementById('clearCipherBtn').addEventListener('click', () => {
+        cipherInputEl.value = ''; autoGrow(cipherInputEl); updateCipherInputSize();
+      });
+
+      // Шифрование
+      let lastCipher = '';
+      let lastPlainResult = '';
+      let clearTimerEnc = null;
+      let clearTimerDec = null;
+
+      document.getElementById('encryptForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const plain = plaintextEl.value;
+        const pass = passwordEl.value;
+        if (!plain.trim()) { showToast(t('msgEnterText'), true); plaintextEl.focus(); return; }
+        if (!pass) { showToast(t('msgEnterPass'), true); passwordEl.focus(); return; }
+
+        document.activeElement?.blur?.();
+        const btn = document.getElementById('encryptSubmitBtn');
+        const inner = document.getElementById('encryptBtnInner');
+        const prev = inner.innerHTML;
+        btn.disabled = true;
+        inner.innerHTML = `<span class="spinner"></span> ${t('btnProcessing')}`;
+
+        try {
+          const t0 = performance.now();
+          const cipher = await encryptAES256GCM(plain, pass);
+          const ms = (performance.now() - t0).toFixed(1);
+
+          lastCipher = cipher;
+          document.getElementById('ciphertext').textContent = cipher;
+          document.getElementById('statPlainSize').textContent = enc.encode(plain).length;
+          document.getElementById('statCipherSize').textContent = base64URLToBytes(cipher).length;
+          document.getElementById('statTime').textContent = `${ms}ms`;
+
+          const card = document.getElementById('encryptResultCard');
+          card.classList.remove('visible');
+          void card.offsetWidth;
+          card.classList.add('visible');
+
+          showToast(t('msgEncOk').replace('{t}', ms));
+
+          clearTimeout(clearTimerEnc);
+          if (prefs.autoClear) {
+            clearTimerEnc = setTimeout(() => {
+              plaintextEl.value = '';
+              autoGrow(plaintextEl);
+              updatePlainSize();
+              showToast(t('msgClearedSec'));
+            }, 3000);
+          }
+        } catch (err) {
+          showToast(err.message === 'NO_WEBCRYPTO' ? t('msgNoWebCrypto') : err.message, true);
+        } finally {
+          btn.disabled = false;
+          inner.innerHTML = prev;
+        }
+      });
+
+      // Дешифрование
+      document.getElementById('decryptForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cipher = cipherInputEl.value;
+        const pass = passwordDecEl.value;
+        if (!cipher.trim()) { showToast(t('msgEnterCipher'), true); cipherInputEl.focus(); return; }
+        if (!pass) { showToast(t('msgEnterPass'), true); passwordDecEl.focus(); return; }
+
+        document.activeElement?.blur?.();
+        const btn = document.getElementById('decryptSubmitBtn');
+        const inner = document.getElementById('decryptBtnInner');
+        const prev = inner.innerHTML;
+        btn.disabled = true;
+        inner.innerHTML = `<span class="spinner"></span> ${t('btnProcessing')}`;
+
+        try {
+          const t0 = performance.now();
+          const plain = await decryptAES256GCM(cipher, pass);
+          const ms = (performance.now() - t0).toFixed(1);
+
+          lastPlainResult = plain;
+          document.getElementById('plaintextResult').textContent = plain;
+          document.getElementById('statDecryptedSize').textContent = enc.encode(plain).length;
+          document.getElementById('statDecryptTime').textContent = `${ms}ms`;
+
+          const card = document.getElementById('decryptResultCard');
+          card.classList.remove('visible');
+          void card.offsetWidth;
+          card.classList.add('visible');
+
+          showToast(t('msgDecOk').replace('{t}', ms));
+
+          clearTimeout(clearTimerDec);
+          if (prefs.autoClear) {
+            clearTimerDec = setTimeout(() => {
+              cipherInputEl.value = '';
+              autoGrow(cipherInputEl);
+              updateCipherInputSize();
+              showToast(t('msgClearedSec'));
+            }, 3000);
+          }
+        } catch (err) {
+          const msg = err.message === 'BAD_B64' ? t('msgBadB64')
+            : err.message === 'SHORT_CIPHER' ? t('msgShortCipher')
+            : err.message === 'NO_WEBCRYPTO' ? t('msgNoWebCrypto')
+            : t('msgDecFail');
+          showToast(msg, true);
+        } finally {
+          btn.disabled = false;
+          inner.innerHTML = prev;
+        }
+      });
+
+      // Копирование и отправка
+      async function copyText(text, btn, labelEl) {
+        if (!text) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          const tmp = document.createElement('textarea');
+          tmp.value = text;
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(tmp);
+        }
+        if (ok) {
+          btn.classList.add('copied');
+          labelEl.textContent = t('btnCopied');
+          showToast(t('msgCopied'));
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            labelEl.textContent = t('btnCopy');
+          }, 1800);
+        } else {
+          showToast(t('msgCopyFail'), true);
+        }
+      }
+
+      document.getElementById('copyCipherBtn').addEventListener('click', () =>
+        copyText(lastCipher, document.getElementById('copyCipherBtn'), document.getElementById('copyCipherLabel'))
+      );
+      document.getElementById('copyPlainBtn').addEventListener('click', () =>
+        copyText(lastPlainResult, document.getElementById('copyPlainBtn'), document.getElementById('copyPlainLabel'))
+      );
+
+      document.getElementById('shareNativeBtn').addEventListener('click', async () => {
+        if (!lastCipher) return;
+        if (navigator.share) {
+          try { await navigator.share({ text: lastCipher }); return; } catch (_) { return; }
+        }
+        document.getElementById('copyCipherBtn').click();
+      });
+
+      document.getElementById('sharePlainBtn').addEventListener('click', async () => {
+        if (!lastPlainResult) return;
+        if (navigator.share) {
+          try { await navigator.share({ text: lastPlainResult }); return; } catch (_) { return; }
+        }
+        document.getElementById('copyPlainBtn').click();
+      });
+
+      document.getElementById('shareTgBtn').addEventListener('click', () => {
+        if (!lastCipher) return;
+        const msg = `🔒 Encrypted message:\n\`\`\`\n${lastCipher}\n\`\`\`\n\nСообщение зашифровано при помощи 🔐 AES-256-GCM Encryption Vault\nhttps://t.me/+r2vicqSLGqo5MTBi`;
+        window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(msg)}`, '_blank');
+      });
+
+      // Загрузка тестового примера
+      document.getElementById('fillSampleBtn').addEventListener('click', () => {
+        plaintextEl.value = 'Привет мир! Hello World! 🌍';
+        passwordEl.value = 'MySecurePassword123';
+        autoGrow(plaintextEl);
+        updatePlainSize();
+        updatePassStrength();
+        switchTab('encrypt', 0);
+        showToast(t('msgSampleLoaded'));
+      });
+
+      // Настройки: язык, тема, автоочистка
+      const settingsSheet = document.getElementById('settingsSheet');
+      const autoClearSwitch = document.getElementById('autoClearSwitch');
+
+      function syncAutoClearSwitch() {
+        autoClearSwitch.classList.toggle('on', prefs.autoClear);
+        autoClearSwitch.setAttribute('aria-checked', String(prefs.autoClear));
+      }
+
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        settingsSheet.classList.add('open');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        settingsSheet.classList.remove('open');
+      });
+      settingsSheet.addEventListener('click', (e) => {
+        if (e.target === settingsSheet) settingsSheet.classList.remove('open');
+      });
+
+      document.querySelectorAll('[data-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          prefs.lang = btn.dataset.lang;
+          localStorage.setItem('aesvault_lang', prefs.lang);
+          applyLanguage();
+        });
+      });
+
+      document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          prefs.theme = btn.dataset.themeChoice;
+          localStorage.setItem('aesvault_theme', prefs.theme);
+          applyTheme();
+        });
+      });
+
+      autoClearSwitch.addEventListener('click', () => {
+        prefs.autoClear = !prefs.autoClear;
+        localStorage.setItem('aesvault_autoclear', String(prefs.autoClear));
+        syncAutoClearSwitch();
+      });
+
+      // Инструкция установки на экран iPhone
+      const installSheet = document.getElementById('installSheet');
+      installBtn.addEventListener('click', () => {
+        document.getElementById('fileWarn').style.display = location.protocol === 'file:' ? 'block' : 'none';
+        installSheet.classList.add('open');
+      });
+      document.getElementById('closeInstallBtn').addEventListener('click', () => installSheet.classList.remove('open'));
+      installSheet.addEventListener('click', (e) => {
+        if (e.target === installSheet) installSheet.classList.remove('open');
+      });
+
+      // Динамический блик по поверхности жидкого стекла
+      const glassNodes = document.querySelectorAll('[data-glass]');
+      function updateGlassLight(cx, cy) {
+        glassNodes.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--gx', `${(((cx - r.left) / Math.max(r.width, 1)) * 100).toFixed(1)}%`);
+          el.style.setProperty('--gy', `${(((cy - r.top) / Math.max(r.height, 1)) * 100).toFixed(1)}%`);
+        });
+      }
+      window.addEventListener('pointermove', (e) => updateGlassLight(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) updateGlassLight(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      // Инициализация
+      applyTheme();
+      applyLanguage();
+      syncAutoClearSwitch();
+      updatePlainSize();
+      updateCipherInputSize();
+    })();
+  </script>
 </body>
 </html>
